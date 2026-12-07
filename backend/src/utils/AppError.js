@@ -28,6 +28,10 @@ class AppError extends Error {
     return new AppError(403, 'FORBIDDEN', message);
   }
 
+  static accountSuspended(message = 'This account has been suspended') {
+    return new AppError(403, 'ACCOUNT_SUSPENDED', message);
+  }
+
   static notFound(message = 'Not found') {
     return new AppError(404, 'NOT_FOUND', message);
   }
@@ -38,6 +42,10 @@ class AppError extends Error {
 
   static validation(details, message = 'Invalid input') {
     return new AppError(422, 'VALIDATION_ERROR', message, details);
+  }
+
+  static rateLimited(message = 'Too many requests, please try again later') {
+    return new AppError(429, 'RATE_LIMITED', message);
   }
 
   static serviceUnavailable(message = 'Service unavailable') {

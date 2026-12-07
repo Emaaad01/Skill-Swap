@@ -14,6 +14,7 @@ cd backend
 npm install
 cp .env.example .env        # then edit DB_PASSWORD etc.
 npm run db:setup            # creates the DB and runs database/schema.sql + seed.sql
+npm run seed:admin          # creates the first admin from ADMIN_* in .env
 npm run dev                 # http://localhost:3000, restarts on file changes
 ```
 
@@ -28,6 +29,25 @@ If MySQL is not reachable it returns `503 SERVICE_UNAVAILABLE`; the frontend sti
 | `npm start` | start (production / Render) |
 | `npm test` | Jest + Supertest |
 | `npm run db:setup` | create DB + run `database/schema.sql` and `database/seed.sql` |
+| `npm run seed:admin` | create/promote the admin from `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` in `.env` |
+
+## Auth (for the frontend)
+
+The login token is an **httpOnly cookie** named `token`: page JavaScript can't read it and doesn't
+need to. The browser sends it automatically with every `fetch('/api/...')` on the same origin.
+
+| Method | Path | Body | Result |
+|---|---|---|---|
+| POST | `/api/auth/register` | `{ name, email, password }` | `201 { data: user }` + cookie |
+| POST | `/api/auth/login` | `{ email, password }` | `200 { data: user }` + cookie |
+| POST | `/api/auth/logout` | – | `204`, cookie cleared |
+| GET | `/api/me` | – | `200 { data: user }`, or `401` if not logged in |
+
+- Send bodies as JSON (`Content-Type: application/json`); other body types get `400`.
+- Wrong email and wrong password both return the same `401` message.
+- Suspended accounts get `403 ACCOUNT_SUSPENDED`.
+- Login and register allow 10 attempts per 15 minutes per IP (`429 RATE_LIMITED`).
+- On page load, call `GET /api/me` to know if the user is logged in.
 
 ## Folder layout
 
@@ -38,9 +58,12 @@ src/
   config/          env.js (validated env vars), db.js (mysql2 pool)
   routes/          URL → middlewares + controller (no logic)
   controllers/     read req, call a service, send response
-  middlewares/     errorHandler (+ auth, validate, upload later)
-  utils/           AppError
-scripts/           db-setup.js
+  services/        business rules (auth.service)
+  repositories/    SQL only (user.repository)
+  validators/      express-validator rules
+  middlewares/     auth (requireAuth/requireAdmin), validate, rateLimit, requireJson, errorHandler
+  utils/           AppError, authToken (JWT + cookie)
+scripts/           db-setup.js, seed-admin.js
 tests/             Jest + Supertest
 ```
 

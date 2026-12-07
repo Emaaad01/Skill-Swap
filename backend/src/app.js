@@ -8,6 +8,8 @@ const cookieParser = require('cookie-parser');
 const config = require('./config/env');
 const apiRouter = require('./routes');
 const { notFound, errorHandler } = require('./middlewares/errorHandler');
+const { apiLimiter } = require('./middlewares/rateLimit');
+const requireJson = require('./middlewares/requireJson');
 
 const FRONTEND_DIR = path.join(__dirname, '../../frontend');
 
@@ -35,7 +37,7 @@ app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
 
 // REST API
-app.use('/api', apiRouter);
+app.use('/api', apiLimiter, requireJson, apiRouter);
 app.use('/api', notFound);
 
 // Frontend (Heda'a's static files), same origin as the API → no CORS needed.

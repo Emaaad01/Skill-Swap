@@ -87,4 +87,7 @@ module.exports = {
   _row(email) {
     return rows.find((r) => r.email === email);
   },
+  _all() {
+    return rows;
+  },
 };

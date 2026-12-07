@@ -123,9 +123,17 @@ function skillRow(name) {
   return db.skills.find((s) => s.nameNormalized === normalize(name));
 }
 
+/** Lists a skill for a user directly (bypasses the API, e.g. to attach a pending skill). */
+function addUserSkill(userId, skillId, type, level = null) {
+  const row = { id: db.nextId++, userId, skillId, type, level, description: null, createdAt: new Date() };
+  db.userSkills.push(row);
+  return row.id;
+}
+
 module.exports = {
   categoryRepository,
   skillRepository,
   userSkillRepository,
-  helpers: { reset, addCategory, addSkill, skillRow },
+  helpers: { reset, addCategory, addSkill, skillRow, addUserSkill },
+  db, // read by fakeDiscoveryRepositories
 };

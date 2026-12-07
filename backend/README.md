@@ -98,6 +98,38 @@ A typed `skillName` is moderated (blocklist → Gemini → admin):
 
 A bio that breaks the rules → `422 CONTENT_REJECTED` on `PATCH /api/me`, nothing saved.
 
+## Discovery (logged in)
+
+| Method | Path | Query | Result |
+|---|---|---|---|
+| GET | `/api/search/users` | `q, categoryId, city, mode, level, sort=rating\|newest, page, limit` | users who **offer** a matching approved skill |
+| GET | `/api/matches` | `page, limit` | mutual matches, best first |
+
+Both return the list envelope: `{ "data": [...], "meta": { "page": 1, "limit": 12, "total": 57 } }`
+(`limit` defaults to 12, max 50). You never appear in your own results.
+
+Search row (one per matching skill, so the same person can appear twice):
+
+```json
+{ "id": 4, "name": "Omar", "avatarUrl": null, "city": "Irbid", "learningMode": "both",
+  "ratingAvg": 4.2, "ratingCount": 5, "skill": { "id": 9, "name": "Guitar", "level": "expert" } }
+```
+
+- `mode=online` also finds people who chose `both` (same for `in_person`).
+- `sort=rating` (default): best rated first; `sort=newest`: most recently listed skills first.
+
+Match row:
+
+```json
+{ "id": 4, "name": "Omar", "avatarUrl": null, "city": "Irbid", "learningMode": "both",
+  "ratingAvg": 4.2, "ratingCount": 5, "score": 3,
+  "theyTeachMe": [{ "skillId": 9, "name": "Guitar", "level": "expert" }],
+  "iTeachThem": [{ "skillId": 2, "name": "Python" }] }
+```
+
+A match = they offer something I want **and** want something I offer (approved skills,
+active users only). `score` = number of skills exchanged both ways.
+
 ### Gemini (free) for moderation
 
 1. Create a key at aistudio.google.com → **Get API key** (free tier, no card).
@@ -127,7 +159,8 @@ src/
   routes/          URL → middlewares + controller (no logic)
   controllers/     read req, call a service, send response
   services/        business rules (auth, profile, catalog, mySkills) + imageStorage (Cloudinary)
-  repositories/    SQL only (user, category, skill, userSkill)
+  repositories/    SQL only (user, category, skill, userSkill, match*, search*)
+                   * first versions; Marwa may replace the SQL, keeping the function contracts
   moderation/      normalize, blocklist, gemini, index (moderate())
   validators/      express-validator rules
   middlewares/     auth (requireAuth/requireAdmin), validate, upload, rateLimit, requireJson, errorHandler

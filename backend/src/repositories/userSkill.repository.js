@@ -49,6 +49,18 @@ async function findTypes(userId, skillId) {
   return rows.map((row) => row.type);
 }
 
+/** Does the user offer (can teach) this skill, and is the skill approved? */
+async function hasApprovedOffer(userId, skillId) {
+  const [rows] = await pool.query(
+    `SELECT 1 FROM user_skills us
+     JOIN skills s ON s.id = us.skill_id AND s.status = 'approved'
+     WHERE us.user_id = ? AND us.skill_id = ? AND us.type = 'offer'
+     LIMIT 1`,
+    [userId, skillId],
+  );
+  return rows.length > 0;
+}
+
 /** Returns the new id; UNIQUE(user_id, skill_id, type) throws 'ER_DUP_ENTRY' on a duplicate. */
 async function create({ userId, skillId, type, level, description }) {
   const [result] = await pool.query(
@@ -71,4 +83,4 @@ async function remove(id) {
   await pool.query('DELETE FROM user_skills WHERE id = ?', [id]);
 }
 
-module.exports = { listByUser, findById, findTypes, create, update, remove };
+module.exports = { listByUser, findById, findTypes, hasApprovedOffer, create, update, remove };

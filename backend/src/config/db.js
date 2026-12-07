@@ -27,4 +27,24 @@ async function ping() {
   return true;
 }
 
-module.exports = { pool, ping };
+/**
+ * Runs `work(conn)` inside a transaction: COMMIT if it resolves, ROLLBACK if it throws.
+ * Every query that must be part of the transaction has to use `conn`, not `pool`.
+ *   await withTransaction(async (conn) => { await conn.query(...); await conn.query(...); });
+ */
+async function withTransaction(work) {
+  const conn = await pool.getConnection();
+  try {
+    await conn.beginTransaction();
+    const result = await work(conn);
+    await conn.commit();
+    return result;
+  } catch (err) {
+    await conn.rollback().catch(() => {});
+    throw err;
+  } finally {
+    conn.release();
+  }
+}
+
+module.exports = { pool, ping, withTransaction };

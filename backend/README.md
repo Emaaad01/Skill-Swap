@@ -130,6 +130,43 @@ Match row:
 A match = they offer something I want **and** want something I offer (approved skills,
 active users only). `score` = number of skills exchanged both ways.
 
+## Swap requests (logged in)
+
+| Method | Path | Who | Body / Query | Result |
+|---|---|---|---|---|
+| POST | `/api/swaps` | anyone | `{ receiverId, offeredSkillId, requestedSkillId, message? }` | `201` swap |
+| GET | `/api/swaps` | | `box=incoming\|outgoing\|all, status?, page, limit` | list envelope |
+| GET | `/api/swaps/:id` | either party | | swap |
+| POST | `/api/swaps/:id/accept` | receiver | | `pending → accepted` |
+| POST | `/api/swaps/:id/reject` | receiver | | `pending → rejected` |
+| POST | `/api/swaps/:id/cancel` | sender | | `pending → cancelled` |
+| POST | `/api/swaps/:id/complete` | either party | | sets my confirmation; both → `completed` |
+
+```
+pending ──accept──▶ accepted ──both confirm──▶ completed
+   ├────reject──▶ rejected
+   └────cancel──▶ cancelled
+```
+
+A swap looks like:
+
+```json
+{ "id": 12, "status": "accepted", "message": "Hi!", "myRole": "receiver",
+  "sender":   { "id": 3, "name": "Sara", "avatarUrl": null },
+  "receiver": { "id": 4, "name": "Omar", "avatarUrl": null },
+  "offeredSkill":   { "id": 2, "name": "Python" },
+  "requestedSkill": { "id": 9, "name": "Guitar" },
+  "senderCompleted": true, "receiverCompleted": false,
+  "createdAt": "...", "respondedAt": "...", "completedAt": null }
+```
+
+- `offeredSkill` = what the **sender** teaches; `requestedSkill` = what the **receiver** teaches.
+- `myRole` tells the page which buttons to show: receiver of a pending swap → Accept / Reject;
+  sender of a pending swap → Cancel; either party of an accepted swap → "We're done" (complete).
+- Errors: wrong person → `403`; not your swap → `404`; wrong state (e.g. accepting a cancelled
+  request, confirming twice) → `409`; skill you don't offer / they don't offer → `422`.
+- Only one **pending** request between two people at a time (either direction) → else `409`.
+
 ### Gemini (free) for moderation
 
 1. Create a key at aistudio.google.com → **Get API key** (free tier, no card).
@@ -158,8 +195,9 @@ src/
   config/          env.js (validated env vars), db.js (mysql2 pool), cloudinary.js
   routes/          URL → middlewares + controller (no logic)
   controllers/     read req, call a service, send response
-  services/        business rules (auth, profile, catalog, mySkills) + imageStorage (Cloudinary)
-  repositories/    SQL only (user, category, skill, userSkill, match*, search*)
+  services/        business rules (auth, profile, catalog, mySkills, discovery, swap)
+                   + imageStorage (Cloudinary) + notifier (real-time hooks, Socket.IO in P6)
+  repositories/    SQL only (user, category, skill, userSkill, swap, match*, search*)
                    * first versions; Marwa may replace the SQL, keeping the function contracts
   moderation/      normalize, blocklist, gemini, index (moderate())
   validators/      express-validator rules

@@ -80,6 +80,12 @@ const userSkillRepository = {
   async findById(id) {
     return toUserSkill(db.userSkills.find((us) => us.id === Number(id)));
   },
+  async hasApprovedOffer(userId, skillId) {
+    return db.userSkills.some(
+      (us) => us.userId === userId && us.skillId === skillId && us.type === 'offer' &&
+        db.skills.find((s) => s.id === skillId)?.status === 'approved',
+    );
+  },
   async findTypes(userId, skillId) {
     return db.userSkills.filter((us) => us.userId === userId && us.skillId === skillId).map((us) => us.type);
   },

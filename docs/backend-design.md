@@ -49,7 +49,7 @@ Skill Swap lets people exchange skills for free: each user lists the skills they
 | D3 | Skills model | Shared catalog (categories + popular skills) + users may add custom skills, which go through moderation |
 | D4 | Matching | **Mutual** only: they offer something I want **and** I offer something they want. Skills need not be similar |
 | D5 | Roles | `user` and `admin` |
-| D6 | DB access | Raw SQL with `mysql2` (promise pool, parameterized queries). No ORM |
+| D6 | DB access | MySQL 8 (not MariaDB); raw SQL with `mysql2` (promise pool, parameterized queries). No ORM; `snake_case` names; `utf8mb4` |
 | D7 | Language | Plain JavaScript, Node.js 22 LTS, CommonJS (`require`) |
 | D8 | Deployment | Local first, then live on free hosting: Render (app) + TiDB Cloud Starter (MySQL-compatible) + Cloudinary (images) |
 | D9 | Docs | English design doc + Arabic summary |
@@ -98,7 +98,7 @@ flowchart LR
     API -- "classify text" --> GM
 ```
 
-**Local development:** the same app runs on `http://localhost:3000` against a local MySQL 8 (XAMPP / MySQL Installer). Cloudinary and Gemini keys are optional locally: without them, avatar upload returns `503` and moderation falls back to *blocklist + pending for admin review*.
+**Local development:** the same app runs on `http://localhost:3000` against a local **MySQL 8** (MySQL Community Server). Not XAMPP: it ships MariaDB, which differs from the MySQL 8 / TiDB used in production. Cloudinary and Gemini keys are optional locally: without them, avatar upload returns `503` and moderation falls back to *blocklist + pending for admin review*.
 
 ### Backend layers
 
@@ -184,6 +184,8 @@ Skill-Swap/
 ---
 
 ## 6. Data model
+
+> **Initial proposal.** The database is Marwa's: she may change any table, column, or the matching approach. Only three things are fixed so the backend can connect: **MySQL 8**, **raw SQL (no ORM)**, **`snake_case` names + `utf8mb4`**. Schema changes go through a pull request on `database/schema.sql` so the backend can follow.
 
 ```mermaid
 erDiagram
@@ -322,6 +324,8 @@ A user may attach a `pending` skill; it stays visible only on their own profile 
 ---
 
 ## 7. Repository contracts (Emad ⇄ Marwa)
+
+> Proposal to agree on together; the query below is a reference only, Marwa writes the final version.
 
 ```js
 // match.repository.js  (Marwa)

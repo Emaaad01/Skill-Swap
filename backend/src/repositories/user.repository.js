@@ -51,6 +51,39 @@ async function create({ name, email, passwordHash, role = 'user' }) {
   return result.insertId;
 }
 
+// API field → DB column. Only these can be changed by PATCH /me; anything else is ignored.
+const PROFILE_COLUMNS = { name: 'name', bio: 'bio', city: 'city', learningMode: 'learning_mode' };
+
+/** Updates the given profile fields (camelCase keys). Unknown keys are ignored. */
+async function updateProfile(id, fields) {
+  const keys = Object.keys(fields).filter((key) => key in PROFILE_COLUMNS);
+  if (keys.length === 0) return;
+  // Column names come from the whitelist above, never from the request; values use placeholders.
+  const setClause = keys.map((key) => `${PROFILE_COLUMNS[key]} = ?`).join(', ');
+  await pool.query(`UPDATE users SET ${setClause} WHERE id = ?`, [...keys.map((key) => fields[key]), id]);
+}
+
+/** For the password change check only. */
+async function findPasswordHashById(id) {
+  const [rows] = await pool.query('SELECT password_hash FROM users WHERE id = ?', [id]);
+  return rows[0] ? rows[0].password_hash : null;
+}
+
+async function updatePasswordHash(id, passwordHash) {
+  await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [passwordHash, id]);
+}
+
+/** Cloudinary public_id of the current avatar (needed to delete it), or null. */
+async function findAvatarPublicId(id) {
+  const [rows] = await pool.query('SELECT avatar_public_id FROM users WHERE id = ?', [id]);
+  return rows[0] ? rows[0].avatar_public_id : null;
+}
+
+/** Sets the avatar, or clears it with { url: null, publicId: null }. */
+async function setAvatar(id, { url, publicId }) {
+  await pool.query('UPDATE users SET avatar_url = ?, avatar_public_id = ? WHERE id = ?', [url, publicId, id]);
+}
+
 /** Used by `npm run seed:admin`: create the admin, or promote + reset password if the email exists. */
 async function upsertAdmin({ name, email, passwordHash }) {
   await pool.query(
@@ -61,4 +94,14 @@ async function upsertAdmin({ name, email, passwordHash }) {
   );
 }
 
-module.exports = { findById, findCredentialsByEmail, create, upsertAdmin };
+module.exports = {
+  findById,
+  findCredentialsByEmail,
+  create,
+  updateProfile,
+  findPasswordHashById,
+  updatePasswordHash,
+  findAvatarPublicId,
+  setAvatar,
+  upsertAdmin,
+};

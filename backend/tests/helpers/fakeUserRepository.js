@@ -1,18 +1,23 @@
 // In-memory stand-in for src/repositories/user.repository.js, with the same functions and
-// return shapes, so auth tests run without MySQL. Swap for the real test DB once
+// return shapes, so tests run without MySQL. Swap for the real test DB once
 // database/schema.sql exists (design doc section 16).
 let rows = [];
 let nextId = 1;
 
 function toUser(row) {
   if (!row) return null;
-  const { passwordHash, ...user } = row; // never return the hash, like the real repository
+  // never return the hash or the Cloudinary id, like the real repository
+  const { passwordHash, avatarPublicId, ...user } = row;
   return { ...user };
+}
+
+function byId(id) {
+  return rows.find((r) => r.id === Number(id));
 }
 
 module.exports = {
   async findById(id) {
-    return toUser(rows.find((r) => r.id === Number(id)));
+    return toUser(byId(id));
   },
 
   async findCredentialsByEmail(email) {
@@ -35,12 +40,36 @@ module.exports = {
       city: null,
       learningMode: 'both',
       avatarUrl: null,
+      avatarPublicId: null,
       ratingAvg: 0,
       ratingCount: 0,
       createdAt: new Date(),
     };
     rows.push(row);
     return row.id;
+  },
+
+  async updateProfile(id, fields) {
+    const allowed = ['name', 'bio', 'city', 'learningMode'];
+    for (const key of Object.keys(fields)) {
+      if (allowed.includes(key)) byId(id)[key] = fields[key];
+    }
+  },
+
+  async findPasswordHashById(id) {
+    return byId(id)?.passwordHash ?? null;
+  },
+
+  async updatePasswordHash(id, passwordHash) {
+    byId(id).passwordHash = passwordHash;
+  },
+
+  async findAvatarPublicId(id) {
+    return byId(id)?.avatarPublicId ?? null;
+  },
+
+  async setAvatar(id, { url, publicId }) {
+    Object.assign(byId(id), { avatarUrl: url, avatarPublicId: publicId });
   },
 
   async upsertAdmin() {
@@ -54,5 +83,8 @@ module.exports = {
   },
   _update(email, changes) {
     Object.assign(rows.find((r) => r.email === email), changes);
+  },
+  _row(email) {
+    return rows.find((r) => r.email === email);
   },
 };

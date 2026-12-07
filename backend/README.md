@@ -49,19 +49,39 @@ need to. The browser sends it automatically with every `fetch('/api/...')` on th
 - Login and register allow 10 attempts per 15 minutes per IP (`429 RATE_LIMITED`).
 - On page load, call `GET /api/me` to know if the user is logged in.
 
+## My profile (logged in)
+
+| Method | Path | Body | Result |
+|---|---|---|---|
+| PATCH | `/api/me` | any of `{ name, bio, city, learningMode }` | `200 { data: user }` |
+| PATCH | `/api/me/password` | `{ currentPassword, newPassword }` | `204`; wrong current password → `422` on `currentPassword` |
+| PUT | `/api/me/avatar` | `FormData` with field `avatar` (JPEG/PNG/WebP, ≤ 2 MB) | `200 { data: { avatarUrl } }` |
+| DELETE | `/api/me/avatar` | – | `204` |
+
+- `learningMode` is one of `online`, `in_person`, `both`. Send `bio: ""` or `city: ""` to clear them.
+- Avatar upload from the browser: `fetch('/api/me/avatar', { method: 'PUT', body: formData })`
+  (don't set `Content-Type` yourself; the browser adds the multipart boundary).
+- Too big → `413 FILE_TOO_LARGE`; wrong type → `422`; Cloudinary not configured → `503`.
+
+### Cloudinary (free) for avatars
+
+1. Sign up at cloudinary.com (free plan, no card).
+2. Dashboard → copy the **API environment variable** (`cloudinary://<key>:<secret>@<cloud_name>`).
+3. Put it in `backend/.env` as `CLOUDINARY_URL=...` and restart the server.
+
 ## Folder layout
 
 ```
 src/
   server.js        HTTP server + listen + graceful shutdown
   app.js           Express app: helmet, logging, JSON, cookies, /api, static frontend, errors
-  config/          env.js (validated env vars), db.js (mysql2 pool)
+  config/          env.js (validated env vars), db.js (mysql2 pool), cloudinary.js
   routes/          URL → middlewares + controller (no logic)
   controllers/     read req, call a service, send response
-  services/        business rules (auth.service)
+  services/        business rules (auth, profile) + imageStorage (Cloudinary)
   repositories/    SQL only (user.repository)
   validators/      express-validator rules
-  middlewares/     auth (requireAuth/requireAdmin), validate, rateLimit, requireJson, errorHandler
+  middlewares/     auth (requireAuth/requireAdmin), validate, upload, rateLimit, requireJson, errorHandler
   utils/           AppError, authToken (JWT + cookie)
 scripts/           db-setup.js, seed-admin.js
 tests/             Jest + Supertest

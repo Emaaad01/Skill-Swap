@@ -167,6 +167,52 @@ A swap looks like:
   request, confirming twice) → `409`; skill you don't offer / they don't offer → `422`.
 - Only one **pending** request between two people at a time (either direction) → else `409`.
 
+## Chat (accepted or completed swaps only)
+
+### REST
+
+| Method | Path | Query / Body | Result |
+|---|---|---|---|
+| GET | `/api/swaps/:id/messages` | `limit` (≤ 50, default 30) + either `before=<id>` or `after=<id>` | `{ data: [...oldest first], meta: { hasMore } }` |
+| POST | `/api/swaps/:id/messages` | `{ body }` (1–2000 chars) | `201 { data: message }`, fallback when the socket is down |
+
+A message: `{ "id": 41, "swapId": 12, "senderId": 3, "body": "Hi!", "readAt": null, "createdAt": "..." }`
+
+- Open a chat: `GET .../messages` → latest 30. "Load older": `?before=<first id on screen>`.
+- After a reconnect: `?after=<last id on screen>` to get what you missed.
+- Pending/rejected/cancelled swap → `409` (chat not open); not your swap → `404`.
+
+### Socket.IO (live)
+
+```html
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io(); // same origin: the login cookie is sent automatically
+
+  socket.on('connect_error', (err) => { /* err.data.code: UNAUTHENTICATED / ACCOUNT_SUSPENDED */ });
+
+  socket.emit('chat:join', { swapId: 12 }, (ack) => { if (ack.error) showError(ack.error.message); });
+  socket.emit('chat:send', { swapId: 12, body: 'Hi!' }, (ack) => { /* ack.message or ack.error */ });
+  socket.emit('chat:typing', { swapId: 12 });
+  socket.emit('chat:read', { swapId: 12, lastMessageId: 41 });
+  socket.emit('chat:leave', { swapId: 12 });
+
+  socket.on('chat:message', ({ message }) => { /* add it, ignore ids you already show */ });
+  socket.on('chat:typing', ({ swapId, userId }) => { /* "... is typing" */ });
+  socket.on('chat:read', ({ swapId, userId, lastMessageId }) => { /* ✓✓ */ });
+  socket.on('swap:new', ({ swap }) => { /* new incoming request */ });
+  socket.on('swap:updated', ({ swap }) => { /* accepted / rejected / cancelled / completed */ });
+
+  socket.on('connect', () => { /* re-join open chats and GET ?after=<lastId> to catch up */ });
+</script>
+```
+
+- Every ack is either the result or `{ error: { code, message } }`.
+- The sender also receives its own `chat:message` (and so do their other tabs): de-duplicate by `id`.
+- Messages are saved **before** they are broadcast, so nothing is lost if a socket drops.
+- Limit: 10 messages per 10 seconds per connection (`RATE_LIMITED`).
+- On Render's free plan the server sleeps when idle; Socket.IO reconnects by itself.
+
 ### Gemini (free) for moderation
 
 1. Create a key at aistudio.google.com → **Get API key** (free tier, no card).
@@ -190,14 +236,15 @@ A swap looks like:
 
 ```
 src/
-  server.js        HTTP server + listen + graceful shutdown
+  server.js        HTTP server + Socket.IO + listen + graceful shutdown
   app.js           Express app: helmet, logging, JSON, cookies, /api, static frontend, errors
   config/          env.js (validated env vars), db.js (mysql2 pool), cloudinary.js
   routes/          URL → middlewares + controller (no logic)
   controllers/     read req, call a service, send response
-  services/        business rules (auth, profile, catalog, mySkills, discovery, swap)
-                   + imageStorage (Cloudinary) + notifier (real-time hooks, Socket.IO in P6)
-  repositories/    SQL only (user, category, skill, userSkill, swap, match*, search*)
+  services/        business rules (auth, profile, catalog, mySkills, discovery, swap, chat)
+                   + imageStorage (Cloudinary) + notifier (Socket.IO events)
+  repositories/    SQL only (user, category, skill, userSkill, swap, message, match*, search*)
+  socket/          index.js (handshake auth, rooms), chat.handlers.js (chat events)
                    * first versions; Marwa may replace the SQL, keeping the function contracts
   moderation/      normalize, blocklist, gemini, index (moderate())
   validators/      express-validator rules

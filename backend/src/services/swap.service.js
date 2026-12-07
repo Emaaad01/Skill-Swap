@@ -117,4 +117,4 @@ async function complete(userId, swapId) {
   return present(updated, userId);
 }
 
-module.exports = { createSwap, listSwaps, getSwap, respond, complete, RESPONSES };
+module.exports = { createSwap, listSwaps, getSwap, respond, complete, findAsParty, roleOf, present, RESPONSES };

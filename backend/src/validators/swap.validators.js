@@ -26,4 +26,27 @@ const listSwapsRules = [
 
 const swapIdRules = [id(param, 'id', 'Invalid swap id')];
 
-module.exports = { createSwapRules, listSwapsRules, swapIdRules, BOXES, STATUSES };
+const listMessagesRules = [
+  ...swapIdRules,
+  query('after').optional().isInt({ min: 1 }).withMessage('Invalid message id').toInt(),
+  query('before').optional().isInt({ min: 1 }).withMessage('Invalid message id').toInt(),
+  query('limit').optional().isInt({ min: 1, max: 50 }).withMessage('Limit must be 1–50').toInt(),
+];
+
+const sendMessageRules = [
+  ...swapIdRules,
+  body('body')
+    .isString().withMessage('Message is required')
+    .trim()
+    .isLength({ min: 1, max: 2000 }).withMessage('Message must be 1–2000 characters'),
+];
+
+module.exports = {
+  createSwapRules,
+  listSwapsRules,
+  swapIdRules,
+  listMessagesRules,
+  sendMessageRules,
+  BOXES,
+  STATUSES,
+};

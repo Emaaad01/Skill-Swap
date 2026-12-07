@@ -63,6 +63,54 @@ need to. The browser sends it automatically with every `fetch('/api/...')` on th
   (don't set `Content-Type` yourself; the browser adds the multipart boundary).
 - Too big → `413 FILE_TOO_LARGE`; wrong type → `422`; Cloudinary not configured → `503`.
 
+## Skills
+
+| Method | Path | Auth | Body / Query | Result |
+|---|---|---|---|---|
+| GET | `/api/categories` | – | | `[{ id, name }]` |
+| GET | `/api/skills` | – | `?q=&categoryId=` | up to 20 **approved** skills (autocomplete) |
+| GET | `/api/me/skills` | user | | `{ offers: [...], wants: [...] }` incl. pending |
+| POST | `/api/me/skills` | user | see below | `201` user-skill |
+| PATCH | `/api/me/skills/:id` | user | `{ level?, description? }` | updated user-skill |
+| DELETE | `/api/me/skills/:id` | user | | `204` |
+
+`POST /api/me/skills` body:
+
+- `type`: `"offer"` (I can teach) or `"want"` (I want to learn)
+- **either** `skillId` (picked from the autocomplete) **or** `skillName` (typed by the user) + optional `categoryId`
+- `level`: `beginner` / `intermediate` / `expert`, **required for offers**, ignored for wants
+- `description` (optional, ≤ 300)
+
+A user-skill looks like:
+
+```json
+{ "id": 7, "type": "offer", "level": "expert", "description": null,
+  "skill": { "id": 3, "name": "Python", "status": "approved", "rejectionReason": null,
+             "category": { "id": 1, "name": "Programming" } } }
+```
+
+A typed `skillName` is moderated (blocklist → Gemini → admin):
+
+- allowed → `skill.status: "approved"`
+- unsure / AI unavailable → `201` with `skill.status: "pending"`: show a "waiting for review" badge;
+  it is only visible to its owner until an admin approves it
+- not allowed → `422 SKILL_REJECTED`, reason (Arabic) in `error.details[0].message`
+
+A bio that breaks the rules → `422 CONTENT_REJECTED` on `PATCH /api/me`, nothing saved.
+
+### Gemini (free) for moderation
+
+1. Create a key at aistudio.google.com → **Get API key** (free tier, no card).
+2. Put it in `backend/.env` as `GEMINI_API_KEY=...`.
+3. Without a key the blocklist still works, and every other new skill waits for admin review.
+
+### Database expectations (for `database/schema.sql`)
+
+- `skills.name_normalized` must equal `normalize(name)` from `src/moderation/normalize.js`,
+  also for seed rows. Check a value: `node -e "console.log(require('./src/moderation/normalize').normalize('Node.js'))"` → `nodejs`
+- `skills.moderation_source` must allow `NULL` (pending skills nobody has decided yet).
+- `users.updated_at` should be `ON UPDATE CURRENT_TIMESTAMP` (the backend doesn't set it).
+
 ### Cloudinary (free) for avatars
 
 1. Sign up at cloudinary.com (free plan, no card).
@@ -78,8 +126,9 @@ src/
   config/          env.js (validated env vars), db.js (mysql2 pool), cloudinary.js
   routes/          URL → middlewares + controller (no logic)
   controllers/     read req, call a service, send response
-  services/        business rules (auth, profile) + imageStorage (Cloudinary)
-  repositories/    SQL only (user.repository)
+  services/        business rules (auth, profile, catalog, mySkills) + imageStorage (Cloudinary)
+  repositories/    SQL only (user, category, skill, userSkill)
+  moderation/      normalize, blocklist, gemini, index (moderate())
   validators/      express-validator rules
   middlewares/     auth (requireAuth/requireAdmin), validate, upload, rateLimit, requireJson, errorHandler
   utils/           AppError, authToken (JWT + cookie)

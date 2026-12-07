@@ -2,19 +2,27 @@
 const bcrypt = require('bcryptjs');
 const users = require('../repositories/user.repository');
 const imageStorage = require('./imageStorage');
+const { moderate } = require('../moderation');
 const AppError = require('../utils/AppError');
 const { BCRYPT_COST } = require('./auth.service');
 
 /**
  * PATCH /me. `fields` holds only what the client sent (already validated and trimmed).
  * An empty bio or city clears it (stored as NULL).
- * Bio moderation (design doc 9.4) is added here with the moderation module in P3.
+ * Bio moderation (design doc 9.4): "block" → 422 and nothing is saved; "review" or an AI failure
+ * → saved anyway (fail-open), abuse is then handled by reports.
  */
 async function updateProfile(userId, fields) {
   const changes = { ...fields };
   for (const key of ['bio', 'city']) {
     if (changes[key] === '') changes[key] = null;
   }
+
+  if (changes.bio) {
+    const result = await moderate(changes.bio, 'bio');
+    if (result.verdict === 'block') throw AppError.contentRejected('bio', result.reason);
+  }
+
   await users.updateProfile(userId, changes);
   return users.findById(userId);
 }

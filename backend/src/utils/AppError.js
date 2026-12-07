@@ -44,6 +44,16 @@ class AppError extends Error {
     return new AppError(422, 'VALIDATION_ERROR', message, details);
   }
 
+  /** A custom skill was blocked by moderation; `reason` is shown to the user. */
+  static skillRejected(reason) {
+    return new AppError(422, 'SKILL_REJECTED', 'This skill cannot be added', [{ field: 'skillName', message: reason }]);
+  }
+
+  /** Free text (e.g. bio) was blocked by moderation. */
+  static contentRejected(field, reason) {
+    return new AppError(422, 'CONTENT_REJECTED', 'This content is not allowed', [{ field, message: reason }]);
+  }
+
   static rateLimited(message = 'Too many requests, please try again later') {
     return new AppError(429, 'RATE_LIMITED', message);
   }

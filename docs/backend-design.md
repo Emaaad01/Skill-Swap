@@ -8,6 +8,7 @@
 | **Frontend owner** | Heda'a Khaled Amro |
 | **Status** | Draft v1 — agreed decisions, open to change by team discussion |
 | **Arabic summary** | [backend-design.ar.md](backend-design.ar.md) |
+| **Team handoffs** | [handoff-database.md](handoff-database.md) (Marwa), [handoff-frontend.md](handoff-frontend.md) (Heda'a): self-contained briefs that match the implemented backend |
 
 ---
 
@@ -472,6 +473,8 @@ Base path `/api`. JSON in/out. Authentication via the `token` cookie (sent autom
 Pagination: `?page=1&limit=12` (limit max 50). JSON fields are **camelCase**; DB columns are snake_case; repositories map between them.
 
 ### 10.2 Endpoints
+
+> The exact response shapes for P7/P8 (public profile, ratings, reports, admin, and the swap's `iRated` field) are fixed in [handoff-frontend.md](handoff-frontend.md) §4.4–5. Implement them as written there.
 
 **Auth**
 

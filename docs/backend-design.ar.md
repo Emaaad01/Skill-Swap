@@ -3,6 +3,8 @@
 # Skill Swap — ملخص تصميم الباك إند (نسخة عربية مبسطة)
 
 > هذا ملخص للفريق. التفاصيل الكاملة (الجداول، كل الـ endpoints، أحداث الشات) موجودة في الملف الإنجليزي [backend-design.md](backend-design.md)، وهو المرجع الأساسي.
+>
+> ملفات التسليم الجاهزة لكل عضو، وتُرسل كما هي للـ AI الخاص به: [handoff-database.md](handoff-database.md) لمروة، و[handoff-frontend.md](handoff-frontend.md) لهداء.
 
 ---
 

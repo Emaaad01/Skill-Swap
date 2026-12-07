@@ -1,8 +1,8 @@
 // /api/swaps — all routes need a logged-in user. Who may do what is checked in swap.service.
-// Ratings (P7) will be added under /api/swaps/:id/rating later.
 const { Router } = require('express');
 const controller = require('../controllers/swap.controller');
 const chat = require('../controllers/chat.controller');
+const feedback = require('../controllers/feedback.controller');
 const { requireAuth } = require('../middlewares/auth');
 const validate = require('../middlewares/validate');
 const {
@@ -12,6 +12,7 @@ const {
   listMessagesRules,
   sendMessageRules,
 } = require('../validators/swap.validators');
+const { rateSwapRules } = require('../validators/feedback.validators');
 
 const router = Router();
 
@@ -27,5 +28,7 @@ router.post('/:id/complete', validate(swapIdRules), controller.complete);
 
 router.get('/:id/messages', validate(listMessagesRules), chat.list);
 router.post('/:id/messages', validate(sendMessageRules), chat.send);
+
+router.post('/:id/rating', validate(rateSwapRules), feedback.rateSwap);
 
 module.exports = router;

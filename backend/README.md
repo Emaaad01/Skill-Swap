@@ -167,6 +167,24 @@ A swap looks like:
   request, confirming twice) → `409`; skill you don't offer / they don't offer → `422`.
 - Only one **pending** request between two people at a time (either direction) → else `409`.
 
+## Ratings, profiles, reports (logged in)
+
+| Method | Path | Body / Query | Result |
+|---|---|---|---|
+| POST | `/api/swaps/:id/rating` | `{ stars: 1–5, comment? (≤ 500) }` | `201` rating; the other person's average updates |
+| GET | `/api/users/:id` | | public profile |
+| GET | `/api/users/:id/ratings` | `page, limit` | ratings they received, newest first |
+| POST | `/api/reports` | `{ reportedUserId, messageId?, reason (3–500) }` | `201` report (status `open`) |
+
+- Rating: only for **completed** swaps, once per person → otherwise `409`. You always rate the
+  **other** party. A swap shows what was given: `ratingBySender` / `ratingByReceiver`
+  (`{ stars, comment }` or `null`). Show "Rate" when the one matching `myRole` is `null`.
+- Public profile: `{ id, name, bio, city, learningMode, avatarUrl, ratingAvg, ratingCount, createdAt,
+  offers: [...], wants: [...] }`. Never the email; only approved skills; suspended users → `404`.
+- Rating row: `{ id, swapId, stars, comment, createdAt, rater: { id, name, avatarUrl } }`.
+- Reports: a "Report" button on profiles (`reportedUserId`) and on chat messages from the other
+  person (`reportedUserId` + `messageId`). Same open report twice → `409`.
+
 ## Chat (accepted or completed swaps only)
 
 ### REST
@@ -241,9 +259,10 @@ src/
   config/          env.js (validated env vars), db.js (mysql2 pool), cloudinary.js
   routes/          URL → middlewares + controller (no logic)
   controllers/     read req, call a service, send response
-  services/        business rules (auth, profile, catalog, mySkills, discovery, swap, chat)
-                   + imageStorage (Cloudinary) + notifier (Socket.IO events)
-  repositories/    SQL only (user, category, skill, userSkill, swap, message, match*, search*)
+  services/        business rules (auth, profile, catalog, mySkills, discovery, swap, chat,
+                   rating, report, user) + imageStorage (Cloudinary) + notifier (Socket.IO events)
+  repositories/    SQL only (user, category, skill, userSkill, swap, message, rating, report,
+                   match*, search*)
   socket/          index.js (handshake auth, rooms), chat.handlers.js (chat events)
                    * first versions; Marwa may replace the SQL, keeping the function contracts
   moderation/      normalize, blocklist, gemini, index (moderate())

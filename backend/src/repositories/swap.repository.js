@@ -9,12 +9,16 @@ const SWAP_SELECT = `
          su.id AS sender_id, su.name AS sender_name, su.avatar_url AS sender_avatar_url,
          ru.id AS receiver_id, ru.name AS receiver_name, ru.avatar_url AS receiver_avatar_url,
          os.id AS offered_skill_id, os.name AS offered_skill_name,
-         rs.id AS requested_skill_id, rs.name AS requested_skill_name
+         rs.id AS requested_skill_id, rs.name AS requested_skill_name,
+         rbs.stars AS by_sender_stars, rbs.comment AS by_sender_comment,
+         rbr.stars AS by_receiver_stars, rbr.comment AS by_receiver_comment
   FROM swap_requests sr
   JOIN users su  ON su.id = sr.sender_id
   JOIN users ru  ON ru.id = sr.receiver_id
   JOIN skills os ON os.id = sr.offered_skill_id
-  JOIN skills rs ON rs.id = sr.requested_skill_id`;
+  JOIN skills rs ON rs.id = sr.requested_skill_id
+  LEFT JOIN ratings rbs ON rbs.swap_id = sr.id AND rbs.rater_id = sr.sender_id
+  LEFT JOIN ratings rbr ON rbr.swap_id = sr.id AND rbr.rater_id = sr.receiver_id`;
 
 function toSwap(row) {
   if (!row) return null;
@@ -31,6 +35,9 @@ function toSwap(row) {
     createdAt: row.created_at,
     respondedAt: row.responded_at,
     completedAt: row.completed_at,
+    // Ratings given at the end (null until that person rates)
+    ratingBySender: row.by_sender_stars == null ? null : { stars: row.by_sender_stars, comment: row.by_sender_comment },
+    ratingByReceiver: row.by_receiver_stars == null ? null : { stars: row.by_receiver_stars, comment: row.by_receiver_comment },
   };
 }
 

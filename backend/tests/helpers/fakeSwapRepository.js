@@ -2,6 +2,7 @@
 // same conditional-update behaviour), so swap tests run without MySQL.
 const users = require('./fakeUserRepository');
 const { db } = require('./fakeSkillRepositories');
+const ratings = require('./fakeRatingRepository');
 
 let rows = [];
 let nextId = 1;
@@ -31,7 +32,14 @@ function toSwap(row) {
     createdAt: row.createdAt,
     respondedAt: row.respondedAt,
     completedAt: row.completedAt,
+    ratingBySender: ratingBy(row.id, row.senderId),
+    ratingByReceiver: ratingBy(row.id, row.receiverId),
   };
+}
+
+function ratingBy(swapId, raterId) {
+  const r = ratings._byRater(swapId, raterId);
+  return r ? { stars: r.stars, comment: r.comment } : null;
 }
 
 const byId = (id) => rows.find((r) => r.id === Number(id));

@@ -667,7 +667,7 @@ JWT_EXPIRES_IN=7d
 CLOUDINARY_URL=          # cloudinary://<key>:<secret>@<cloud_name>
 
 GEMINI_API_KEY=
-GEMINI_MODEL=gemini-2.5-flash-lite
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 `config/db.js` adds `ssl: { minVersion: 'TLSv1.2' }` when `DB_SSL=true` (required by TiDB Cloud) and `charset: 'utf8mb4'`.

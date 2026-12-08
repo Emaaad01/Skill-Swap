@@ -53,7 +53,7 @@ const config = {
   cloudinaryUrl: str('CLOUDINARY_URL'),
   gemini: {
     apiKey: str('GEMINI_API_KEY'),
-    model: str('GEMINI_MODEL', 'gemini-2.5-flash-lite'),
+    model: str('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
   },
 };
 

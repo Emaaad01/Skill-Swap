@@ -2,6 +2,8 @@
 
 ## ملخص سريع لمروة (بالعربي)
 
+> **تحديث (2026-12-08):** ملفات مروة اتدمجت في فولدر `database/` واتجرّبت على MySQL 8.4، والـ 107 check بتوع الـ backend عدّوا عليها. اتشال منها `skills.risk_level` وجدول `skill_review_alerts`، لأن تبويب "بانتظار المراجعة" في لوحة الأدمن بيعمل نفس الشغل. الملف ده دلوقتي مرجع للي اتبنى.
+
 **الملف ده إيه؟** وصف كامل لقاعدة بيانات موقع Skill Swap: كل جدول، وكل عمود، والبيانات التجريبية المطلوبة. الجزء الإنجليزي اللي تحت مكتوب للـ AI بتاعك.
 
 **ليه مهم أوي؟** الباك اند **اتكتب فعلاً**، وبيقرأ من الجداول بالأسماء دي بالظبط. لو اسم جدول أو عمود أو قيمة اختلف ولو بحرف، الموقع هيقع وقت الربط.
@@ -49,7 +51,7 @@
 | Emad | Backend (Node.js 22 + Express 5), integration and deployment |
 | **Marwa** | **Database (MySQL 8) + matching/search queries** |
 
-**How integration works:** Marwa delivers `database/schema.sql` and `database/seed.sql`. Emad puts them in the repo and runs `npm run db:setup`, which creates the database and runs both files. After that, the backend must work with no code changes.
+**How integration works (done 2026-12-08):** Marwa delivered `database/schema.sql`, `seed_reference.sql` (catalog) and `seed_demo.sql` (demo data) instead of one `seed.sql`. `npm run db:setup` runs them in that order (`--no-demo` skips the demo). The backend works with no code changes. See `database/README.md`.
 
 ### Out of scope: do NOT add tables or columns for these
 

@@ -1,0 +1,219 @@
+// DBML for dbdiagram.io — source: schema.sql
+// Includes 8 tables, 18 foreign keys, 5 unique constraints, and secondary indexes.
+
+Enum user_role {
+  user
+  admin
+}
+
+Enum user_status {
+  active
+  suspended
+}
+
+Enum learning_mode {
+  online
+  in_person
+  both
+}
+
+Enum skill_status {
+  approved
+  pending
+  rejected
+}
+
+Enum moderation_source {
+  seed
+  blocklist
+  ai
+  admin
+}
+
+Enum user_skill_type {
+  offer
+  want
+}
+
+Enum skill_level {
+  beginner
+  intermediate
+  expert
+}
+
+Enum swap_status {
+  pending
+  accepted
+  rejected
+  cancelled
+  completed
+}
+
+Enum report_status {
+  open
+  resolved
+  dismissed
+}
+
+Table users {
+  id bigint [pk, increment, note: 'UNSIGNED']
+  name varchar(80) [not null]
+  email varchar(255) [not null]
+  password_hash varchar(255) [not null]
+  role user_role [not null, default: 'user']
+  status user_status [not null, default: 'active']
+  bio varchar(500)
+  city varchar(80)
+  learning_mode learning_mode [not null, default: 'both']
+  avatar_url varchar(500)
+  avatar_public_id varchar(255)
+  rating_avg decimal(3,2) [not null, default: 0.00]
+  rating_count int [not null, default: 0, note: 'UNSIGNED']
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: 'ON UPDATE CURRENT_TIMESTAMP']
+
+  indexes {
+    (email) [unique, name: 'uq_users_email']
+    (city) [name: 'idx_users_city']
+    (status) [name: 'idx_users_status']
+    (learning_mode) [name: 'idx_users_learning_mode']
+  }
+}
+
+Table categories {
+  id bigint [pk, increment, note: 'UNSIGNED']
+  name varchar(60) [not null]
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (name) [unique, name: 'uq_categories_name']
+  }
+}
+
+Table skills {
+  id bigint [pk, increment, note: 'UNSIGNED']
+  name varchar(80) [not null]
+  name_normalized varchar(80) [not null]
+  category_id bigint [note: 'UNSIGNED']
+  status skill_status [not null, default: 'pending']
+  moderation_source moderation_source
+  rejection_reason varchar(255)
+  created_by bigint [note: 'UNSIGNED']
+  reviewed_by bigint [note: 'UNSIGNED']
+  reviewed_at datetime
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (name_normalized) [unique, name: 'uq_skills_name_normalized']
+    (status, category_id) [name: 'idx_skills_status_category']
+  }
+}
+
+Table user_skills {
+  id bigint [pk, increment, note: 'UNSIGNED']
+  user_id bigint [not null, note: 'UNSIGNED']
+  skill_id bigint [not null, note: 'UNSIGNED']
+  type user_skill_type [not null]
+  level skill_level
+  description varchar(300)
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (user_id, skill_id, type) [unique, name: 'uq_user_skills_user_skill_type']
+    (skill_id, type) [name: 'idx_user_skills_skill_type']
+    (user_id, type) [name: 'idx_user_skills_user_type']
+  }
+}
+
+Table swap_requests {
+  id bigint [pk, increment, note: 'UNSIGNED']
+  sender_id bigint [not null, note: 'UNSIGNED']
+  receiver_id bigint [not null, note: 'UNSIGNED']
+  offered_skill_id bigint [not null, note: 'UNSIGNED']
+  requested_skill_id bigint [not null, note: 'UNSIGNED']
+  message varchar(500)
+  status swap_status [not null, default: 'pending']
+  sender_completed boolean [not null, default: false]
+  receiver_completed boolean [not null, default: false]
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+  responded_at datetime
+  completed_at datetime
+
+  indexes {
+    (sender_id, status) [name: 'idx_swap_requests_sender_status']
+    (receiver_id, status) [name: 'idx_swap_requests_receiver_status']
+    (sender_id, receiver_id, status) [name: 'idx_swap_requests_pair_status']
+  }
+}
+
+Table messages {
+  id bigint [pk, increment, note: 'UNSIGNED']
+  swap_id bigint [not null, note: 'UNSIGNED']
+  sender_id bigint [not null, note: 'UNSIGNED']
+  body varchar(2000) [not null]
+  read_at datetime
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (swap_id, id) [name: 'idx_messages_swap_id']
+    (sender_id, read_at) [name: 'idx_messages_sender_read']
+  }
+}
+
+Table ratings {
+  id bigint [pk, increment, note: 'UNSIGNED']
+  swap_id bigint [not null, note: 'UNSIGNED']
+  rater_id bigint [not null, note: 'UNSIGNED']
+  ratee_id bigint [not null, note: 'UNSIGNED']
+  stars tinyint [not null, note: 'UNSIGNED']
+  comment varchar(500)
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (swap_id, rater_id) [unique, name: 'uq_ratings_swap_rater']
+    (ratee_id, created_at) [name: 'idx_ratings_ratee_created']
+  }
+}
+
+Table reports {
+  id bigint [pk, increment, note: 'UNSIGNED']
+  reporter_id bigint [not null, note: 'UNSIGNED']
+  reported_user_id bigint [not null, note: 'UNSIGNED']
+  message_id bigint [note: 'UNSIGNED']
+  reason varchar(500) [not null]
+  status report_status [not null, default: 'open']
+  resolved_by bigint [note: 'UNSIGNED']
+  resolved_at datetime
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+
+  indexes {
+    (status, created_at) [name: 'idx_reports_status_created']
+    (reporter_id, reported_user_id, status) [name: 'idx_reports_pair_status']
+  }
+}
+
+// Foreign keys (all 18 are named and include the schema's ON DELETE rule).
+Ref fk_skills_category: categories.id < skills.category_id [delete: restrict]
+Ref fk_skills_created_by: users.id < skills.created_by [delete: set null]
+Ref fk_skills_reviewed_by: users.id < skills.reviewed_by [delete: set null]
+
+Ref fk_user_skills_user: users.id < user_skills.user_id [delete: cascade]
+Ref fk_user_skills_skill: skills.id < user_skills.skill_id [delete: restrict]
+
+Ref fk_swap_requests_sender: users.id < swap_requests.sender_id [delete: cascade]
+Ref fk_swap_requests_receiver: users.id < swap_requests.receiver_id [delete: cascade]
+Ref fk_swap_requests_offered_skill: skills.id < swap_requests.offered_skill_id [delete: restrict]
+Ref fk_swap_requests_requested_skill: skills.id < swap_requests.requested_skill_id [delete: restrict]
+
+Ref fk_messages_swap: swap_requests.id < messages.swap_id [delete: cascade]
+Ref fk_messages_sender: users.id < messages.sender_id [delete: cascade]
+
+Ref fk_ratings_swap: swap_requests.id < ratings.swap_id [delete: cascade]
+Ref fk_ratings_rater: users.id < ratings.rater_id [delete: cascade]
+Ref fk_ratings_ratee: users.id < ratings.ratee_id [delete: cascade]
+
+Ref fk_reports_reporter: users.id < reports.reporter_id [delete: cascade]
+Ref fk_reports_reported_user: users.id < reports.reported_user_id [delete: cascade]
+Ref fk_reports_message: messages.id < reports.message_id [delete: set null]
+Ref fk_reports_resolved_by: users.id < reports.resolved_by [delete: set null]
+

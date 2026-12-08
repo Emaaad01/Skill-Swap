@@ -1,0 +1,107 @@
+%%{init: {"er": {"layoutDirection": "LR"}}}%%
+erDiagram
+    messages o|--o{ reports : message_id_optional
+    users o|--o{ reports : resolved_by_optional
+    users ||--o{ reports : reported_user_id
+    users ||--o{ reports : reporter_id
+    users ||--o{ ratings : ratee_id
+    users ||--o{ ratings : rater_id
+    swap_requests ||--o{ ratings : swap_id
+    users ||--o{ messages : sender_id
+    swap_requests ||--o{ messages : swap_id
+    skills ||--o{ swap_requests : requested_skill_id
+    skills ||--o{ swap_requests : offered_skill_id
+    users ||--o{ swap_requests : receiver_id
+    users ||--o{ swap_requests : sender_id
+    skills ||--o{ user_skills : skill_id
+    users ||--o{ user_skills : user_id
+    users o|--o{ skills : reviewed_by_optional
+    users o|--o{ skills : created_by_optional
+    categories o|--o{ skills : category_id_optional
+
+    users {
+        bigint_unsigned id PK
+        varchar name
+        varchar email UK
+        varchar password_hash
+        enum role
+        enum status
+        varchar bio
+        varchar city
+        enum learning_mode
+        varchar avatar_url
+        varchar avatar_public_id
+        decimal rating_avg
+        int_unsigned rating_count
+        datetime created_at
+        datetime updated_at
+    }
+    categories {
+        bigint_unsigned id PK
+        varchar name UK
+        datetime created_at
+    }
+    skills {
+        bigint_unsigned id PK
+        varchar name
+        varchar name_normalized UK
+        bigint_unsigned category_id FK "nullable"
+        enum status "approved|pending|rejected"
+        enum moderation_source "seed|blocklist|ai|admin"
+        varchar rejection_reason
+        bigint_unsigned created_by FK "nullable"
+        bigint_unsigned reviewed_by FK "nullable"
+        datetime reviewed_at
+        datetime created_at
+    }
+    user_skills {
+        bigint_unsigned id PK
+        bigint_unsigned user_id FK
+        bigint_unsigned skill_id FK
+        enum type "offer|want; UQ(user_id,skill_id,type)"
+        enum level
+        varchar description
+        datetime created_at
+    }
+    swap_requests {
+        bigint_unsigned id PK
+        bigint_unsigned sender_id FK
+        bigint_unsigned receiver_id FK
+        bigint_unsigned offered_skill_id FK
+        bigint_unsigned requested_skill_id FK
+        varchar message
+        enum status
+        boolean sender_completed
+        boolean receiver_completed
+        datetime created_at
+        datetime responded_at
+        datetime completed_at
+    }
+    messages {
+        bigint_unsigned id PK
+        bigint_unsigned swap_id FK
+        bigint_unsigned sender_id FK
+        varchar body
+        datetime read_at
+        datetime created_at
+    }
+    ratings {
+        bigint_unsigned id PK
+        bigint_unsigned swap_id FK "part of UQ(swap_id,rater_id)"
+        bigint_unsigned rater_id FK "part of UQ(swap_id,rater_id)"
+        bigint_unsigned ratee_id FK
+        tinyint_unsigned stars
+        varchar comment
+        datetime created_at
+    }
+    reports {
+        bigint_unsigned id PK
+        bigint_unsigned reporter_id FK
+        bigint_unsigned reported_user_id FK
+        bigint_unsigned message_id FK "nullable"
+        varchar reason
+        enum status
+        bigint_unsigned resolved_by FK "nullable"
+        datetime resolved_at
+        datetime created_at
+    }

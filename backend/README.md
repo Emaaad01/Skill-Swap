@@ -13,8 +13,8 @@ Express 5 app that serves the REST API under `/api` **and** the `frontend/` fold
 cd backend
 npm install
 cp .env.example .env        # then edit DB_PASSWORD etc.
-npm run db:setup            # creates the DB and runs database/schema.sql + seed.sql
-npm run seed:admin          # creates the first admin from ADMIN_* in .env
+npm run db:setup            # creates the DB: schema + skills catalog + demo users (Marwa's database/ files)
+npm run seed:admin          # creates the first admin from ADMIN_* in .env (after db:setup)
 npm run dev                 # http://localhost:3000, restarts on file changes
 ```
 
@@ -28,9 +28,9 @@ If MySQL is not reachable it returns `503 SERVICE_UNAVAILABLE`; the frontend sti
 | `npm run dev` | start with `node --watch` |
 | `npm start` | start (production / Render) |
 | `npm test` | Jest + Supertest |
-| `npm run db:setup` | create DB + run `database/schema.sql` and `database/seed.sql` |
+| `npm run db:setup` | create the DB and run `database/schema.sql` → `seed_reference.sql` (catalog) → `seed_demo.sql` (demo users, password `Demo1234`). Add `-- --no-demo` to skip the demo. **Deletes all tables first** |
 | `npm run seed:admin` | create/promote the admin from `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` in `.env` |
-| `npm run db:setup:prod` / `seed:admin:prod` | the same two, against the database in `backend/.env.production` (TiDB) |
+| `npm run db:setup:prod` / `seed:admin:prod` | the same two, against the database in `backend/.env.production` (TiDB). `db:setup:prod` refuses to run on a database that already has users unless you add `-- --reset` |
 | `npm run smoke -- <url>` | read-only checks of a running site (health, DB, frontend, auth guard, Socket.IO) |
 
 ## Try the API in Postman
@@ -315,8 +315,10 @@ from git instead of you typing them.
    ADMIN_EMAIL=...
    ADMIN_PASSWORD=...
    ```
-4. From `backend/`: `npm run db:setup:prod` (tables + seed), then `npm run seed:admin:prod`.
-   Running `db:setup:prod` again later re-runs `schema.sql`, so check what it does to existing data first.
+4. From `backend/`: `npm run db:setup:prod` (tables + catalog + demo users), then `npm run seed:admin:prod`.
+   The demo users make the live site look alive for the presentation; remove them later by running
+   `database/clear_demo.sql` (keeps the catalog and real accounts). Once the database has users,
+   `db:setup:prod` refuses to run again (it would delete everything) unless you add `-- --reset`.
 
 **2. Images and moderation (optional but recommended)**: get `CLOUDINARY_URL` and
 `GEMINI_API_KEY` as described in the Cloudinary and Gemini sections above.
@@ -364,7 +366,7 @@ src/
   validators/      express-validator rules
   middlewares/     auth (requireAuth/requireAdmin), validate, upload, rateLimit, requireJson, errorHandler
   utils/           AppError, authToken (JWT + cookie)
-scripts/           db-setup.js, seed-admin.js, smoke.js
+scripts/           db-setup.js (+ dbSetupPlan.js), seed-admin.js, smoke.js
 tests/             Jest + Supertest
 ```
 

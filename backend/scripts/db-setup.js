@@ -1,14 +1,28 @@
-// npm run db:setup
-// Creates the database (if missing) and runs database/schema.sql then database/seed.sql.
-// The SQL files belong to Marwa; this script only runs them against the DB in backend/.env.
+// npm run db:setup [-- --no-demo] [-- --reset]
+// Creates the database (if missing) and runs Marwa's files from database/:
+//   schema.sql → seed_reference.sql → seed_demo.sql (skip the demo with --no-demo)
+// Then create the admin with `npm run seed:admin` (after the demo: demo users use ids 1–10).
+// On production (NODE_ENV=production) it refuses to wipe a database that already has users,
+// unless --reset is given.
 const fs = require('node:fs');
 const path = require('node:path');
 const mysql = require('mysql2/promise');
 const config = require('../src/config/env');
 const { connectionSecurity } = require('../src/config/dbSecurity');
+const { planSetup, SCHEMA } = require('./dbSetupPlan');
 
 const DATABASE_DIR = path.join(__dirname, '../../database');
-const FILES = ['schema.sql', 'seed.sql'];
+
+/** Number of rows in `users`, or 0 if the table does not exist yet. */
+async function countUsers(connection) {
+  try {
+    const [rows] = await connection.query('SELECT COUNT(*) AS n FROM users');
+    return Number(rows[0].n);
+  } catch (err) {
+    if (err.code === 'ER_NO_SUCH_TABLE') return 0;
+    throw err;
+  }
+}
 
 async function main() {
   const { host, port, user, password, database, ssl } = config.db;
@@ -18,10 +32,8 @@ async function main() {
     throw new Error(`DB_NAME "${database}" may only contain letters, digits and _`);
   }
 
-  const files = FILES.map((name) => ({ name, file: path.join(DATABASE_DIR, name) }));
-  const schema = files[0];
-  if (!fs.existsSync(schema.file)) {
-    throw new Error(`${schema.file} not found yet (Marwa's P0 task). Nothing to run.`);
+  if (!fs.existsSync(path.join(DATABASE_DIR, SCHEMA))) {
+    throw new Error(`${path.join(DATABASE_DIR, SCHEMA)} not found.`);
   }
 
   console.log(`[db:setup] target ${user}@${host}:${port}/${database}${ssl ? ' (TLS)' : ''}`);
@@ -41,16 +53,23 @@ async function main() {
       `CREATE DATABASE IF NOT EXISTS \`${database}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`,
     );
     await connection.query(`USE \`${database}\``);
+    // Same as the app: dates are stored in UTC.
+    await connection.query("SET time_zone = '+00:00'");
 
-    for (const { name, file } of files) {
-      if (!fs.existsSync(file)) {
-        console.log(`[db:setup] skip ${name} (not found)`);
-        continue;
-      }
+    const plan = planSetup({
+      args: process.argv.slice(2),
+      isProduction: config.isProduction,
+      existingUsers: await countUsers(connection),
+    });
+    if (plan.refuse) throw new Error(plan.refuse);
+
+    for (const name of plan.files) {
+      const file = path.join(DATABASE_DIR, name);
+      if (!fs.existsSync(file)) throw new Error(`${file} not found.`);
       console.log(`[db:setup] running ${name}...`);
       await connection.query(fs.readFileSync(file, 'utf8'));
     }
-    console.log('[db:setup] done');
+    console.log('[db:setup] done. Next: npm run seed:admin');
   } finally {
     await connection.end();
   }

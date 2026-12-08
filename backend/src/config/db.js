@@ -40,10 +40,17 @@ async function ping() {
  * Runs `work(conn)` inside a transaction: COMMIT if it resolves, ROLLBACK if it throws.
  * Every query that must be part of the transaction has to use `conn`, not `pool`.
  *   await withTransaction(async (conn) => { await conn.query(...); await conn.query(...); });
+ *
+ * READ COMMITTED: our transactions first lock rows (SELECT ... FOR UPDATE), then check something
+ * ("is there already a pending request?"). Each check must see what other requests committed while
+ * we waited for the lock. TiDB's default (REPEATABLE READ) would read an older snapshot taken when
+ * the transaction began, so two parallel requests could both pass. READ COMMITTED behaves the same
+ * on MySQL and TiDB, and on MySQL it also avoids gap locks.
  */
 async function withTransaction(work) {
   const conn = await pool.getConnection();
   try {
+    await conn.query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED'); // applies to the next transaction only
     await conn.beginTransaction();
     const result = await work(conn);
     await conn.commit();

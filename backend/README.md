@@ -303,8 +303,12 @@ from git instead of you typing them.
 1. Sign up at tidbcloud.com → create a **Starter** cluster in **Frankfurt** (`eu-central-1`, the
    same region as the Render service).
 2. Cluster → **Connect** → note host, port `4000`, user (`xxxx.root`) and generate a password.
-3. Create `backend/.env.production` (git-ignored) with only these lines:
+3. Create `backend/.env.production` (git-ignored) with only these lines
+   (`NODE_ENV=production` turns on the "don't wipe a database that has users" guard; the
+   `JWT_SECRET` here only lets the scripts start, the live site uses the one Render generates):
    ```dotenv
+   NODE_ENV=production
+   JWT_SECRET=<any random string of 32+ characters>
    DB_HOST=gateway01.eu-central-1.prod.aws.tidbcloud.com
    DB_PORT=4000
    DB_USER=xxxx.root

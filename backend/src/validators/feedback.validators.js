@@ -18,7 +18,7 @@ const createReportRules = [
   body('reason')
     .isString().withMessage('Please tell us what happened')
     .trim()
-    .isLength({ min: 3, max: 500 }).withMessage('Reason must be 3–500 characters'),
+    .isLength({ min: 5, max: 500 }).withMessage('Reason must be 5–500 characters'),
 ];
 
 const userIdRules = [param('id').isInt({ min: 1 }).withMessage('Invalid user id').toInt()];

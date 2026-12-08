@@ -282,7 +282,8 @@ describe('Socket.IO swap notifications', () => {
     const newRequest = next(omar, 'swap:new');
     const sent = await agent.lina.post('/api/swaps').send({ receiverId: id.omar, offeredSkillId: skill.Cooking, requestedSkillId: skill.Guitar });
     const { swap } = await newRequest;
-    expect(swap).toMatchObject({ id: sent.body.data.id, status: 'pending', myRole: 'receiver' });
+    expect(swap).toMatchObject({ id: sent.body.data.id, status: 'pending', myRole: 'receiver', iRated: false });
+    expect(swap.ratingBySender).toBeUndefined();
 
     const toLina = next(lina, 'swap:updated');
     const toOmar = next(omar, 'swap:updated');

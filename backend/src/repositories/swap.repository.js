@@ -35,7 +35,8 @@ function toSwap(row) {
     createdAt: row.created_at,
     respondedAt: row.responded_at,
     completedAt: row.completed_at,
-    // Ratings given at the end (null until that person rates)
+    // Ratings given at the end (null until that person rates). Internal: swapView turns them
+    // into the viewer's `iRated` flag; they are not sent to the browser as is.
     ratingBySender: row.by_sender_stars == null ? null : { stars: row.by_sender_stars, comment: row.by_sender_comment },
     ratingByReceiver: row.by_receiver_stars == null ? null : { stars: row.by_receiver_stars, comment: row.by_receiver_comment },
   };

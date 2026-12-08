@@ -5,12 +5,20 @@ const userSkills = require('../repositories/userSkill.repository');
 const ratings = require('../repositories/rating.repository');
 const AppError = require('../utils/AppError');
 
+/** Same user-skill shape as GET /api/me/skills (docs/handoff-frontend.md §4.4). */
 function publicSkill(us) {
   return {
     id: us.id,
+    type: us.type,
     level: us.level,
     description: us.description,
-    skill: { id: us.skill.id, name: us.skill.name, category: us.skill.category },
+    skill: {
+      id: us.skill.id,
+      name: us.skill.name,
+      status: us.skill.status,
+      rejectionReason: us.skill.rejectionReason,
+      category: us.skill.category,
+    },
   };
 }
 

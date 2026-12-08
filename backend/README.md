@@ -156,7 +156,7 @@ A swap looks like:
   "receiver": { "id": 4, "name": "Omar", "avatarUrl": null },
   "offeredSkill":   { "id": 2, "name": "Python" },
   "requestedSkill": { "id": 9, "name": "Guitar" },
-  "senderCompleted": true, "receiverCompleted": false,
+  "senderCompleted": true, "receiverCompleted": false, "iRated": false,
   "createdAt": "...", "respondedAt": "...", "completedAt": null }
 ```
 
@@ -174,16 +174,18 @@ A swap looks like:
 | POST | `/api/swaps/:id/rating` | `{ stars: 1–5, comment? (≤ 500) }` | `201` rating; the other person's average updates |
 | GET | `/api/users/:id` | | public profile |
 | GET | `/api/users/:id/ratings` | `page, limit` | ratings they received, newest first |
-| POST | `/api/reports` | `{ reportedUserId, messageId?, reason (3–500) }` | `201` report (status `open`) |
+| POST | `/api/reports` | `{ reportedUserId, messageId?, reason (5–500) }` | `201` report (status `open`) |
 
 - Rating: only for **completed** swaps, once per person → otherwise `409`. You always rate the
-  **other** party. A swap shows what was given: `ratingBySender` / `ratingByReceiver`
-  (`{ stars, comment }` or `null`). Show "Rate" when the one matching `myRole` is `null`.
+  **other** party. Every swap has `iRated` (did **I** rate it?): show "Rate" while it is `false`,
+  then "Rated ✓".
 - Public profile: `{ id, name, bio, city, learningMode, avatarUrl, ratingAvg, ratingCount, createdAt,
-  offers: [...], wants: [...] }`. Never the email; only approved skills; suspended users → `404`.
+  offers: [...], wants: [...] }` (same user-skill objects as `/api/me/skills`). Never the email;
+  only approved skills; suspended users → `404`.
 - Rating row: `{ id, swapId, stars, comment, createdAt, rater: { id, name, avatarUrl } }`.
-- Reports: a "Report" button on profiles (`reportedUserId`) and on chat messages from the other
-  person (`reportedUserId` + `messageId`). Same open report twice → `409`.
+- Report: `{ id, reportedUserId, messageId, reason, status, createdAt }`. A "Report" button on
+  profiles (`reportedUserId`) and on chat messages from the other person (`reportedUserId` +
+  `messageId`). A message that isn't theirs or isn't in your chat → `422`; same open report twice → `409`.
 
 ## Chat (accepted or completed swaps only)
 

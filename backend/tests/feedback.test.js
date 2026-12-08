@@ -108,15 +108,23 @@ describe('POST /api/swaps/:id/rating', () => {
     expect(await profile('sara', 'omar')).toMatchObject({ ratingAvg: 3.67, ratingCount: 3 });
   });
 
-  test('both sides rate each other; the swap shows who rated what', async () => {
+  test('iRated is per viewer: true for me once I rated, still false for the other person', async () => {
+    const view = async (who) => (await agent[who].get(`/api/swaps/${saraOmar}`)).body.data;
+    expect(await view('sara')).toMatchObject({ myRole: 'sender', iRated: false });
+
     await rate('sara', saraOmar, { stars: 5, comment: 'Thanks' });
-    let swap = (await agent.sara.get(`/api/swaps/${saraOmar}`)).body.data;
-    expect(swap).toMatchObject({ myRole: 'sender', ratingBySender: { stars: 5, comment: 'Thanks' }, ratingByReceiver: null });
+    expect(await view('sara')).toMatchObject({ iRated: true });
+    expect(await view('omar')).toMatchObject({ myRole: 'receiver', iRated: false });
 
     await rate('omar', saraOmar, { stars: 4 });
-    swap = (await agent.omar.get(`/api/swaps/${saraOmar}`)).body.data;
-    expect(swap.ratingByReceiver).toEqual({ stars: 4, comment: null });
+    const omarView = await view('omar');
+    expect(omarView.iRated).toBe(true);
+    expect(omarView.ratingBySender).toBeUndefined(); // internal fields never leave the server
+    expect(omarView.ratingByReceiver).toBeUndefined();
     expect(await profile('ali', 'sara')).toMatchObject({ ratingAvg: 4, ratingCount: 1 });
+
+    const list = (await agent.sara.get('/api/swaps').query({ status: 'completed' })).body.data;
+    expect(list[0]).toMatchObject({ id: saraOmar, iRated: true });
   });
 
   test('invalid stars → 422; someone outside the swap → 404', async () => {
@@ -143,7 +151,14 @@ describe('GET /api/users/:id (public profile)', () => {
     expect(data.status).toBeUndefined();
     expect(data.offers.map((o) => o.skill.name)).toEqual(['Guitar']);
     expect(data.wants.map((w) => w.skill.name).sort()).toEqual(['Cooking', 'Python']);
-    expect(data.offers[0]).toEqual({ id: expect.any(Number), level: 'expert', description: null, skill: { id: skill.Guitar, name: 'Guitar', category: null } });
+    expect(data.offers[0]).toEqual({
+      id: expect.any(Number),
+      type: 'offer',
+      level: 'expert',
+      description: null,
+      skill: { id: skill.Guitar, name: 'Guitar', status: 'approved', rejectionReason: null, category: null },
+    });
+    expect(data.wants[0].type).toBe('want');
   });
 
   test('suspended or unknown → 404; bad id → 422; not logged in → 401', async () => {
@@ -173,7 +188,14 @@ describe('POST /api/reports', () => {
   test('report a user → 201 open report', async () => {
     const res = await report('sara', { reportedUserId: id.omar, reason: '  Rude in chat  ' });
     expect(res.status).toBe(201);
-    expect(res.body.data).toMatchObject({ reporterId: id.sara, reportedUserId: id.omar, messageId: null, reason: 'Rude in chat', status: 'open' });
+    expect(res.body.data).toEqual({
+      id: expect.any(Number),
+      reportedUserId: id.omar,
+      messageId: null,
+      reason: 'Rude in chat',
+      status: 'open',
+      createdAt: expect.any(String),
+    });
   });
 
   test('report a specific chat message from the other person → 201', async () => {
@@ -183,17 +205,19 @@ describe('POST /api/reports', () => {
     expect(res.body.data.messageId).toBe(msg.id);
   });
 
-  test('a message you could not see, or not sent by that user → 404', async () => {
+  test('a message you could not see, not sent by that user, or unknown → 422 on messageId', async () => {
     const omarMsg = (await agent.omar.post(`/api/swaps/${saraOmar}/messages`).send({ body: 'hi' })).body.data;
     const saraMsg = (await agent.sara.post(`/api/swaps/${saraOmar}/messages`).send({ body: 'hello' })).body.data;
 
-    expect((await report('ali', { reportedUserId: id.omar, messageId: omarMsg.id, reason: 'not my chat' })).status).toBe(404);
-    expect((await report('sara', { reportedUserId: id.omar, messageId: saraMsg.id, reason: 'wrong author' })).status).toBe(404);
-    expect((await report('sara', { reportedUserId: id.omar, messageId: 999999, reason: 'missing' })).status).toBe(404);
+    for (const [who, messageId] of [['ali', omarMsg.id], ['sara', saraMsg.id], ['sara', 999999]]) {
+      const res = await report(who, { reportedUserId: id.omar, messageId, reason: 'bad message' });
+      expect(res.status).toBe(422);
+      expect(res.body.error.details).toEqual([{ field: 'messageId', message: 'This message was not sent to you by this user' }]);
+    }
   });
 
   test('same open report twice → 409; a different message is a new report', async () => {
-    expect((await report('sara', { reportedUserId: id.omar, reason: 'spam' })).status).toBe(201);
+    expect((await report('sara', { reportedUserId: id.omar, reason: 'spam spam' })).status).toBe(201);
     expect((await report('sara', { reportedUserId: id.omar, reason: 'spam again' })).status).toBe(409);
 
     const msg = (await agent.omar.post(`/api/swaps/${saraOmar}/messages`).send({ body: 'bad' })).body.data;
@@ -201,12 +225,14 @@ describe('POST /api/reports', () => {
     expect(reportsRepo._all()).toHaveLength(2);
   });
 
-  test('yourself → 422; unknown user → 404; reason missing or too short → 422; not logged in → 401', async () => {
-    expect((await report('sara', { reportedUserId: id.sara, reason: 'me' + 'xx' })).status).toBe(422);
-    expect((await report('sara', { reportedUserId: 999999, reason: 'who?' })).status).toBe(404);
-    const short = await report('sara', { reportedUserId: id.omar, reason: ' x ' });
+  test('yourself → 422; unknown user → 404; reason under 5 characters → 422; not logged in → 401', async () => {
+    const self = await report('sara', { reportedUserId: id.sara, reason: 'reporting myself' });
+    expect(self.status).toBe(422);
+    expect(self.body.error.details[0].field).toBe('reportedUserId');
+    expect((await report('sara', { reportedUserId: 999999, reason: 'who is this' })).status).toBe(404);
+    const short = await report('sara', { reportedUserId: id.omar, reason: ' spam ' });
     expect(short.status).toBe(422);
-    expect(short.body.error.details).toEqual([{ field: 'reason', message: 'Reason must be 3–500 characters' }]);
-    expect((await request(app).post('/api/reports').send({ reportedUserId: id.omar, reason: 'spam' })).status).toBe(401);
+    expect(short.body.error.details).toEqual([{ field: 'reason', message: 'Reason must be 5–500 characters' }]);
+    expect((await request(app).post('/api/reports').send({ reportedUserId: id.omar, reason: 'spam spam' })).status).toBe(401);
   });
 });

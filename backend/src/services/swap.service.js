@@ -10,6 +10,7 @@ const users = require('../repositories/user.repository');
 const userSkills = require('../repositories/userSkill.repository');
 const { withTransaction } = require('../config/db');
 const notifier = require('./notifier');
+const swapView = require('./swapView');
 const AppError = require('../utils/AppError');
 
 // action → which state it starts from, the state it leads to, and who may do it
@@ -19,9 +20,9 @@ const RESPONSES = {
   cancel: { to: 'cancelled', by: 'sender' },
 };
 
-/** Adds `myRole` so the frontend knows which buttons to show. */
+/** The swap as this user sees it: adds myRole + iRated (see swapView.js). */
 function present(swap, userId) {
-  return { ...swap, myRole: swap.sender.id === userId ? 'sender' : 'receiver' };
+  return swapView.forUser(swap, userId);
 }
 
 function roleOf(swap, userId) {

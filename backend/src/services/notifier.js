@@ -4,6 +4,8 @@
 //
 // Rooms:  user:<id>  every socket of that user (all their tabs)
 //         swap:<id>  sockets that opened that swap's chat (chat:join)
+const swapView = require('./swapView');
+
 let io = null;
 
 function attach(server) {
@@ -16,14 +18,14 @@ const swapRoom = (swapId) => `swap:${swapId}`;
 /** New request → the receiver. */
 function swapCreated(swap) {
   if (!io) return;
-  io.to(userRoom(swap.receiver.id)).emit('swap:new', { swap: { ...swap, myRole: 'receiver' } });
+  io.to(userRoom(swap.receiver.id)).emit('swap:new', { swap: swapView.forRole(swap, 'receiver') });
 }
 
-/** Any state change → both users, each with their own myRole. */
+/** Any state change → both users, each with their own myRole / iRated. */
 function swapUpdated(swap) {
   if (!io) return;
-  io.to(userRoom(swap.sender.id)).emit('swap:updated', { swap: { ...swap, myRole: 'sender' } });
-  io.to(userRoom(swap.receiver.id)).emit('swap:updated', { swap: { ...swap, myRole: 'receiver' } });
+  io.to(userRoom(swap.sender.id)).emit('swap:updated', { swap: swapView.forRole(swap, 'sender') });
+  io.to(userRoom(swap.receiver.id)).emit('swap:updated', { swap: swapView.forRole(swap, 'receiver') });
 }
 
 /** A saved message → everyone with that chat open (including the sender's other tabs). */

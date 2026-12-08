@@ -213,3 +213,21 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* ---------- Terms page ---------- */
+
+.terms-list {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.terms-list h2 {
+    margin-bottom: 6px;
+    color: #102A56;
+    font-size: 18px;
+}
+
+.terms-list p {
+    line-height: 1.8;
+}

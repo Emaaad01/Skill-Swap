@@ -2,7 +2,7 @@
 import { api } from "./js/api.js";
 import { startSession, getLanguage, saveLanguage, applyLanguage, handleSessionError } from "./js/session.js";
 import { openSwapDialog } from "./js/dialogs.js";
-import { renderPager, queryParam } from "./js/ui.js";
+import { renderPager, queryParam, avatar } from "./js/ui.js";
 
 // HTML Elements
 const searchInput = document.getElementById("searchInput");
@@ -207,9 +207,12 @@ function createSkillCard(user) {
     const title = document.createElement("h3");
     title.textContent = skillName;
 
+    // Photo (or first letter) + name of the member who teaches this skill
     const owner = document.createElement("p");
     owner.className = "skill-owner";
-    owner.textContent = user.name || t("member");
+    const ownerName = document.createElement("span");
+    ownerName.textContent = user.name || t("member");
+    owner.append(avatar(user, "shared-avatar shared-avatar-small"), ownerName);
 
     const skillText = document.createElement("p");
     skillText.textContent = `${t("offered")} ${skillName}`;

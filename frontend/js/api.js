@@ -1,12 +1,27 @@
 
+import { toArabic } from "./errors-ar.js";
+
+// The API answers in English; on an Arabic page show its messages in Arabic.
+// (The language is read straight from localStorage, where js/session.js saves it.)
+const isArabic = () => localStorage.getItem("skillSwapLanguage") === "ar";
+const translate = (message) => (isArabic() ? toArabic(message) : message);
+
 export class ApiError extends Error {
   constructor(status, error) {
-    super(error?.message || "Something went wrong");
+    super(translate(error?.message || "Something went wrong"));
 
     this.status = status;
     this.code = error?.code;
-    this.details = error?.details || [];
+    this.details = (error?.details || []).map((detail) => ({
+      ...detail,
+      message: translate(detail.message)
+    }));
   }
+}
+
+/** For Socket.IO acknowledgements ({ error: { message } }), which don't go through api(). */
+export function errorMessage(error) {
+  return translate(error?.message || "Something went wrong");
 }
 
 // Temporary mock mode.

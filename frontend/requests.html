@@ -10,14 +10,15 @@
 </head>
 <body>
 
-    <!-- Header -->
-    <header class="main-header">
-        <div class="header-container">
-            <a href="index.html" class="logo">
-                <img src="images/Logo.webp" alt="Skill Swap Logo">
+    <!-- Same header on every page (styles in css/shared.css; Admin, badge and Log out are wired by js/session.js) -->
+    <header class="site-header">
+        <div class="site-header-inner">
+            <a href="index.html" class="site-logo">
+                <img src="images/Logo.webp" alt="Skill Swap logo">
+                <span>Skill<span class="site-logo-accent">Swap</span></span>
             </a>
 
-            <nav class="main-nav">
+            <nav class="site-nav" aria-label="Main">
                 <a href="dashboard.html" data-en="Dashboard" data-ar="لوحة التحكم">Dashboard</a>
                 <a href="explore.html" data-en="Explore Skills" data-ar="استكشف المهارات">Explore Skills</a>
                 <a href="matches.html" data-en="Matches" data-ar="التطابقات">Matches</a>
@@ -25,10 +26,10 @@
                 <a href="chat.html" data-en="Messages" data-ar="الرسائل">Messages</a>
                 <a href="profile.html" data-en="Profile" data-ar="الملف الشخصي">Profile</a>
                 <a href="admin.html" data-admin-link hidden data-en="Admin" data-ar="الإدارة">Admin</a>
-                <a href="auth.html" class="nav-logout" data-logout data-en="Log out" data-ar="خروج">Log out</a>
+                <a href="auth.html" class="site-nav-logout" data-logout data-en="Log out" data-ar="خروج">Log out</a>
             </nav>
 
-            <select id="languageSelect" aria-label="Choose language">
+            <select id="languageSelect" class="site-language" aria-label="Choose language">
                 <option value="en">English</option>
                 <option value="ar">العربية</option>
             </select>

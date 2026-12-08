@@ -414,22 +414,24 @@ Heda'a's pages keep their names and design. The pages marked **new** were added 
 | `profile.html` | My profile, avatar, password, my skills with autocomplete from the catalog, pending/rejected badges | `/me…`, `/skills`, `/categories` |
 | `requests.html` | Tabs Incoming / Sent / All, status filter, pagination, buttons per role + status, **Open chat**, **Rate** (pop-up) / "Rated ✓", live refresh | `/swaps…`, `POST /swaps/:id/rating`, socket `swap:*` |
 | `chat.html?swapId=` | Conversations, history, **Load older**, live send, typing, **✓✓ read**, **⚑ report message**, reconnect catch-up, ⋯ → other person's profile | messages REST + socket |
+| `terms.html` **new** | Platform rules (free, legal and ethical skills, respect, safety), linked from the sign-up and home forms | – |
 | `admin.html` **new** | Tabs: Overview, Skills (review queue: approve / reject with reason, rename, add, delete unused), Categories (CRUD), Users (search, suspend/activate), Reports (resolve / dismiss / suspend user) | admin endpoints |
 
 Shared files:
 
 ```
 frontend/
-  js/api.js       fetch helper (section 4.2)
+  js/api.js       fetch helper (section 4.2); on an Arabic page it shows API errors in Arabic
+  js/errors-ar.js Arabic versions of the API's English messages (add new ones here)
   js/session.js   language, current user, Admin link, Log out, requests badge, one Socket.IO connection + notifications
   js/dialogs.js   pop-ups: swap request, rating, report, one-line text (admin)
   js/ui.js        toast, avatar, stars, pager, labels
-  css/shared.css  toast, dialogs, badge, pager, filters, cards
+  css/shared.css  the one site header (logo, links, language), fonts, toast, dialogs, badge, pager, filters, cards
   css/pages.css   public profile + admin layout
   audio/intro.wav short spoken intro for the home page
 ```
 
-Every logged-in page loads `/socket.io/socket.io.js`, so a new request shows a toast and updates the **Requests** badge on any page.
+Every page with a top bar uses the same `<header class="site-header">` (dashboard and chat keep their side menus). Every logged-in page loads `/socket.io/socket.io.js`, so a new request shows a toast and updates the **Requests** badge on any page.
 
 ---
 

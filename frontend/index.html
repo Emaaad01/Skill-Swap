@@ -18,49 +18,16 @@
         }
 
         body {
-            font-family: Arial, sans-serif;
+            font-family: 'Inter', 'Cairo', sans-serif;
             background-color: #f5f9ff;
             color: #102A56;
             line-height: 1.6;
         }
 
-        header {
-            background-color: #102A56;
-            color: white;
-            padding: 18px 8%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
+        /* The header comes from css/shared.css (same on every page). */
 
-        .logo {
-            font-size: 26px;
-            font-weight: bold;
-            color: #20B8B0;
-        }
-
-        nav {
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-
-        nav a {
-            color: white;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        nav a:hover {
-            color: #20B8B0;
-        }
-
-        #languageSelect {
-            padding: 8px;
-            border-radius: 6px;
-            border: none;
+        html[lang="ar"] body {
+            font-family: 'Cairo', sans-serif;
         }
 
         .hero {
@@ -147,7 +114,7 @@
             margin: 12px 0 25px;
             border: 1px solid #b8cce5;
             border-radius: 8px;
-            font-family: Arial, sans-serif;
+            font-family: inherit;
             font-size: 15px;
             resize: vertical;
         }
@@ -189,9 +156,15 @@
             margin-top: 20px;
         }
 
+        .intro-audio-label {
+            margin-top: 22px;
+            font-weight: 600;
+            text-align: center;
+        }
+
         .intro-audio {
             display: block;
-            margin: 20px auto 0;
+            margin: 10px auto 0;
             width: min(420px, 100%);
         }
 
@@ -221,14 +194,6 @@
         }
 
         @media (max-width: 700px) {
-            header {
-                flex-direction: column;
-            }
-
-            nav {
-                justify-content: center;
-            }
-
             .hero h1 {
                 font-size: 30px;
             }
@@ -470,50 +435,31 @@
 
     <body>
 
-        <!-- Header -->
-    <header>
-
-        <div class="logo">Skill Swap</div>
-
-        <!-- Navigation -->
-        <nav>
-            <a href="index.html" data-en="Home" data-ar="الرئيسية">Home</a>
-
-            <a href="explore.html" data-en="Explore Skills" data-ar="استكشف المهارات">
-                Explore Skills
+    <!-- Same header on every page (styles in css/shared.css; Admin, badge and Log out are wired by js/session.js) -->
+    <header class="site-header">
+        <div class="site-header-inner">
+            <a href="index.html" class="site-logo">
+                <img src="images/Logo.webp" alt="Skill Swap logo">
+                <span>Skill<span class="site-logo-accent">Swap</span></span>
             </a>
 
-            <a href="dashboard.html" data-en="Dashboard" data-ar="لوحة التحكم">
-                Dashboard
-            </a>
+            <nav class="site-nav" aria-label="Main">
+                <a href="dashboard.html" data-member-only hidden data-en="Dashboard" data-ar="لوحة التحكم">Dashboard</a>
+                <a href="explore.html" data-en="Explore Skills" data-ar="استكشف المهارات">Explore Skills</a>
+                <a href="matches.html" data-member-only hidden data-en="Matches" data-ar="التطابقات">Matches</a>
+                <a href="requests.html" data-member-only hidden><span data-en="Requests" data-ar="الطلبات">Requests</span><span class="nav-badge" data-requests-badge hidden></span></a>
+                <a href="chat.html" data-member-only hidden data-en="Messages" data-ar="الرسائل">Messages</a>
+                <a href="profile.html" data-member-only hidden data-en="Profile" data-ar="الملف الشخصي">Profile</a>
+                <a href="admin.html" data-admin-link hidden data-en="Admin" data-ar="الإدارة">Admin</a>
+                <a href="auth.html" class="site-nav-cta" data-guest-only data-en="Login / Register" data-ar="دخول / تسجيل">Login / Register</a>
+                <a href="auth.html" class="site-nav-logout" data-member-only hidden data-logout data-en="Log out" data-ar="خروج">Log out</a>
+            </nav>
 
-            <a href="profile.html" data-en="Profile" data-ar="الملف الشخصي">
-                Profile
-            </a>
-
-            <a href="requests.html" data-en="Requests" data-ar="الطلبات">
-                Requests
-            </a>
-
-            <a href="auth.html" data-guest-only data-en="Login / Register" data-ar="دخول / تسجيل">
-                Login / Register
-            </a>
-
-            <a href="admin.html" data-admin-link hidden data-en="Admin" data-ar="الإدارة">Admin</a>
-
-            <a href="auth.html" data-member-only hidden data-logout data-en="Log out" data-ar="خروج">
-                Log out
-            </a>
-        </nav>
-
-        <!-- Language Selector -->
-        <div>
-            <select id="languageSelect" aria-label="Select language">
-                <option value="en" selected>English</option>
+            <select id="languageSelect" class="site-language" aria-label="Choose language">
+                <option value="en">English</option>
                 <option value="ar">العربية</option>
             </select>
         </div>
-
     </header>
 
 
@@ -560,6 +506,11 @@
         </p>
 
         <!-- Short spoken introduction -->
+        <p class="intro-audio-label"
+           data-en="🎧 Listen to a 15-second introduction to Skill Swap"
+           data-ar="🎧 استمع إلى تعريف سريع بالمنصة (15 ثانية، بالإنجليزية)">
+            🎧 Listen to a 15-second introduction to Skill Swap
+        </p>
         <audio class="intro-audio" controls preload="none" src="audio/intro.wav">
             Your browser does not support the audio element.
         </audio>
@@ -699,6 +650,8 @@
                   data-ar="أوافق على الالتزام بالقواعد القانونية والشرعية للمنصة.">
                 I agree to follow the platform's legal and ethical rules.
             </span>
+            <a href="terms.html" target="_blank" rel="noopener"
+               data-en="(read the rules)" data-ar="(اقرأ القواعد)">(read the rules)</a>
         </label>
 
         <br><br>

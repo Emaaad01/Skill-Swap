@@ -27,7 +27,7 @@ html {
 }
 
 body {
-    font-family: "Segoe UI", Arial, sans-serif;
+    font-family: 'Inter', 'Cairo', sans-serif;
     background: #E8EFF8;
     color: var(--text);
     line-height: 1.6;
@@ -614,7 +614,7 @@ button, input, select {
 /* 12. RTL SUPPORT */
 
 html[dir="rtl"] body {
-    font-family: Tahoma, Arial, sans-serif;
+    font-family: 'Cairo', sans-serif;
 }
 
 html[dir="rtl"] .hero-label,

@@ -1,6 +1,7 @@
 
 import { api, ApiError } from "./js/api.js";
 import { startSession, getLanguage, saveLanguage, applyLanguage, handleSessionError } from "./js/session.js";
+import { avatar } from "./js/ui.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -113,7 +114,10 @@ function renderMatches(matches) {
     card.className = "match-item";
 
     const name = document.createElement("h3");
-    name.textContent = match.name || "User";
+    name.className = "match-name";
+    const nameText = document.createElement("span");
+    nameText.textContent = match.name || "User";
+    name.append(avatar(match, "shared-avatar shared-avatar-small"), nameText);
 
     const city = document.createElement("p");
     city.className = "match-city";

@@ -116,6 +116,10 @@ export async function startSession({ required = true, adminOnly = false } = {}) 
     return null;
   }
 
+  // Links only for visitors ("Login / Register") or only for members ("Log out", "Dashboard"...).
+  document.querySelectorAll("[data-guest-only]").forEach((link) => (link.hidden = true));
+  document.querySelectorAll("[data-member-only]").forEach((link) => (link.hidden = false));
+
   // The Admin link exists on every page but is hidden for normal users.
   document.querySelectorAll("[data-admin-link]").forEach((link) => {
     link.hidden = currentUser.role !== "admin";

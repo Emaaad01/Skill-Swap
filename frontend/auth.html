@@ -9,6 +9,7 @@
     <title>Secure Access | Skill Swap</title>
 
     <link rel="stylesheet" href="auth.css">
+    <link rel="stylesheet" href="css/shared.css">
 </head>
 
 <body>
@@ -135,14 +136,7 @@
                     </div>
 
 
-                    <div class="form-options">
-
-                        <label class="remember-option">
-                            <input type="checkbox" id="rememberMe">
-                            <span>Remember me</span>
-                        </label>
-
-                    </div>
+                    <!-- No "Remember me": the login cookie always lasts 7 days, so the box would do nothing. -->
 
 
                     <button type="submit" class="submit-button">
@@ -284,8 +278,9 @@
                         <input type="checkbox" id="agreeTerms" required>
 
                         <span>
-                            I agree to the platform's
-                            <a href="index.html#shareSkills">terms and rules</a>.
+                            <span data-en="I agree to the platform's" data-ar="أوافق على">I agree to the platform's</span>
+                            <a href="terms.html" target="_blank" rel="noopener"
+                               data-en="terms and rules" data-ar="شروط وقواعد المنصة">terms and rules</a>.
                         </span>
 
                     </label>

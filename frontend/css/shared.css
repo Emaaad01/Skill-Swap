@@ -1,5 +1,165 @@
-/* Shared pieces used on several pages: toast, pop-up dialogs, badge, pager, filters, cards.
+/* Shared pieces used on several pages: header, toast, pop-up dialogs, badge, pager, filters, cards.
    Colors are the same palette as the rest of the site (navy, royal blue, turquoise). */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap');
+
+/* Arabic text uses Cairo on every page. */
+html[lang="ar"] body {
+    font-family: 'Cairo', sans-serif;
+}
+
+/* ---------- Site header (same on every page with a top bar) ---------- */
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: 0;
+    background: #FFFFFF;
+    box-shadow: 0 3px 18px rgba(16, 42, 86, 0.06);
+    font-family: 'Inter', 'Cairo', sans-serif;
+}
+
+html[lang="ar"] .site-header {
+    font-family: 'Cairo', sans-serif;
+}
+
+.site-header-inner {
+    display: flex;
+    align-items: center;
+    gap: 18px 26px;
+    max-width: 1200px;
+    min-height: 74px;
+    margin: auto;
+    padding: 10px 25px;
+}
+
+.site-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+    color: #102A56;
+    font-size: 20px;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.site-logo img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+}
+
+.site-logo-accent {
+    color: #20B8B0;
+}
+
+.site-header .site-nav {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    background: none;
+}
+
+.site-header .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 11px;
+    border-radius: 10px;
+    margin: 0;
+    color: #5D6E87;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: 0.2s;
+}
+
+.site-header .site-nav a::after {
+    display: none;
+}
+
+.site-header .site-nav a:hover {
+    background: #EEF4FB;
+    color: #174A8B;
+}
+
+.site-header .site-nav a.active {
+    background: #E6F8F7;
+    color: #138A84;
+}
+
+.site-header .site-nav .site-nav-cta {
+    background: linear-gradient(120deg, #174A8B, #246BC0);
+    color: #FFFFFF;
+}
+
+.site-header .site-nav .site-nav-cta:hover {
+    background: linear-gradient(120deg, #102A56, #174A8B);
+    color: #FFFFFF;
+}
+
+.site-header .site-nav .site-nav-logout:hover {
+    background: #FDECEE;
+    color: #D34D5B;
+}
+
+.site-header .site-nav [hidden] {
+    display: none !important;
+}
+
+.site-header #languageSelect {
+    flex-shrink: 0;
+    width: auto;
+    margin: 0;
+    padding: 9px 12px;
+    border: 1px solid #E5ECF5;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #102A56;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Medium screens: logo + language on the first row, the links on a second row. */
+@media (max-width: 1100px) {
+    .site-header-inner {
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+
+    .site-header .site-nav {
+        order: 3;
+        flex-basis: 100%;
+        justify-content: flex-start;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: thin;
+    }
+}
+
+@media (max-width: 600px) {
+    .site-header-inner {
+        padding: 8px 14px;
+    }
+
+    .site-logo {
+        font-size: 18px;
+    }
+
+    .site-logo img {
+        width: 36px;
+        height: 36px;
+    }
+}
 
 /* ---------- Header extras ---------- */
 
@@ -398,4 +558,19 @@
     .card-grid {
         grid-template-columns: 1fr;
     }
+}
+
+/* ---------- Small avatars next to names (explore cards, dashboard matches) ---------- */
+
+.shared-avatar.shared-avatar-small {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+}
+
+.skill-owner,
+.match-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }

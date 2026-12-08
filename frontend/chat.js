@@ -1,5 +1,5 @@
 
-import { api, ApiError } from "./js/api.js";
+import { api, ApiError, errorMessage } from "./js/api.js";
 import { startSession, getSocket, getLanguage, saveLanguage, applyLanguage, handleSessionError } from "./js/session.js";
 import { openReportDialog } from "./js/dialogs.js";
 
@@ -109,6 +109,20 @@ function renderMessagesLanguage() {
     language === "ar" ? "اكتب رسالتك..." : "Write your message...";
 }
 
+// Shows the person's photo in a round element, or the first letter of the name when there is none.
+function fillAvatar(element, person) {
+  element.textContent = "";
+  element.style.backgroundImage = "";
+
+  if (person?.avatarUrl) {
+    element.style.backgroundImage = `url("${encodeURI(person.avatarUrl)}")`;
+    element.style.backgroundSize = "cover";
+    element.style.backgroundPosition = "center";
+  } else {
+    element.textContent = person?.name?.charAt(0)?.toUpperCase() || "?";
+  }
+}
+
 function getOtherPerson(swap) {
   return swap.myRole === "receiver" ? swap.sender : swap.receiver;
 }
@@ -140,7 +154,7 @@ function renderConversations(items) {
 
     const avatar = document.createElement("span");
     avatar.className = "conversation-avatar";
-    avatar.textContent = person?.name?.charAt(0)?.toUpperCase() || "?";
+    fillAvatar(avatar, person);
 
     const details = document.createElement("span");
     details.className = "conversation-details";
@@ -234,8 +248,7 @@ async function openConversation(swapId) {
   const person = getOtherPerson(swap);
 
   $("chatPersonName").textContent = person?.name || "User";
-  $("chatAvatar").textContent =
-    person?.name?.charAt(0)?.toUpperCase() || "?";
+  fillAvatar($("chatAvatar"), person);
 
   $("chatStatus").textContent = t("online");
 
@@ -297,7 +310,7 @@ async function openConversation(swapId) {
 
     if (socket?.connected) {
       socket.emit("chat:join", { swapId }, (ack) => {
-        if (ack?.error) showToast(ack.error.message);
+        if (ack?.error) showToast(errorMessage(ack.error));
       });
     }
 
@@ -458,7 +471,7 @@ function connectSocket() {
     if (!activeSwapId) return;
 
     socket.emit("chat:join", { swapId: activeSwapId }, (ack) => {
-      if (ack?.error) showToast(ack.error.message);
+      if (ack?.error) showToast(errorMessage(ack.error));
     });
 
     if (lastMessageId) {
@@ -525,7 +538,7 @@ async function sendMessage(body) {
         body: body.trim()
       }, (ack) => {
         if (ack?.error) {
-          showToast(ack.error.message || t("error"));
+          showToast(errorMessage(ack.error));
         } else if (ack?.message) {
           renderMessage(ack.message);
         }

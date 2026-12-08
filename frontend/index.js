@@ -54,9 +54,7 @@ $("languageSelect").addEventListener("change", (event) => setLanguage(event.targ
 // ---------- Logged-in visitors ----------
 
 function showMemberLinks() {
-  document.querySelectorAll("[data-guest-only]").forEach((link) => (link.hidden = true));
-  document.querySelectorAll("[data-member-only]").forEach((link) => (link.hidden = false));
-
+  // (session.js already swapped the guest/member header links.)
   // "Get Started" / "Join Us Now" go to the dashboard once logged in.
   document.querySelectorAll("[data-cta]").forEach((link) => (link.href = "dashboard.html"));
 }

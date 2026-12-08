@@ -1,6 +1,6 @@
 
 import { api } from "./js/api.js";
-import { getLanguage, saveLanguage } from "./js/session.js";
+import { getLanguage, saveLanguage, applyLanguage } from "./js/session.js";
 
 // Elements
 const loginForm = document.getElementById("loginForm");
@@ -108,6 +108,7 @@ function updateSwitchText(form, text) {
 function setLanguage(language) {
   currentLanguage = language;
   saveLanguage(language);
+  applyLanguage(language); // texts marked with data-en / data-ar (e.g. the terms link)
   if (languageSelect) languageSelect.value = language;
   const t = translations[language];
 
@@ -136,12 +137,6 @@ function setLanguage(language) {
     if (label) label.textContent = text;
   });
 
-  // Checkboxes
-  const rememberLabel = loginForm.querySelector(".remember-me label");
-  if (rememberLabel) rememberLabel.textContent = t.remember;
-
-  const termsLabel = signupForm.querySelector('label[for="agreeTerms"]');
-  if (termsLabel) termsLabel.textContent = t.terms;
 
   // Buttons
   loginForm.querySelector(".submit-button").textContent = t.loginButton;

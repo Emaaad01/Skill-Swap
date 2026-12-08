@@ -39,4 +39,10 @@ function chatRead({ swapId, userId, lastMessageId }) {
   io.to(swapRoom(swapId)).emit('chat:read', { swapId, userId, lastMessageId });
 }
 
-module.exports = { attach, swapCreated, swapUpdated, chatMessage, chatRead, userRoom, swapRoom };
+/** Closes every open socket of a user (e.g. right after an admin suspends them). */
+function disconnectUser(userId) {
+  if (!io) return;
+  io.in(userRoom(userId)).disconnectSockets(true);
+}
+
+module.exports = { attach, swapCreated, swapUpdated, chatMessage, chatRead, disconnectUser, userRoom, swapRoom };

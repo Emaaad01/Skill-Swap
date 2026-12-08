@@ -187,6 +187,29 @@ A swap looks like:
   profiles (`reportedUserId`) and on chat messages from the other person (`reportedUserId` +
   `messageId`). A message that isn't theirs or isn't in your chat → `422`; same open report twice → `409`.
 
+## Admin (role `admin` only, otherwise `403`)
+
+Create the first admin with `npm run seed:admin` (see Scripts). Full shapes: `docs/handoff-frontend.md`.
+
+| Method | Path | Body / Query | Result |
+|---|---|---|---|
+| GET | `/api/admin/stats` | | `{ users, suspendedUsers, activeSwaps, completedSwaps, pendingSkills, openReports }` |
+| GET / POST | `/api/admin/categories` | POST `{ name (2–60) }` | `[{ id, name, skillCount }]` / `201`; duplicate → `409` |
+| PATCH / DELETE | `/api/admin/categories/:id` | PATCH `{ name }` | DELETE with skills in it → `409` |
+| GET | `/api/admin/skills` | `status, q, categoryId, page, limit` | admin skill rows; `status=pending` is oldest first (review queue) |
+| POST | `/api/admin/skills` | `{ name, categoryId? }` | `201` approved skill; same normalized name → `409` |
+| PATCH | `/api/admin/skills/:id` | `{ name?, categoryId? (null clears), status?: approved\|rejected, rejectionReason? }` | reason (5–255) required when rejecting |
+| DELETE | `/api/admin/skills/:id` | | used by anyone → `409` (reject it instead) |
+| GET | `/api/admin/users` | `q (name or email), status, page, limit` | admin user rows (with email), newest first |
+| PATCH | `/api/admin/users/:id` | `{ status: active\|suspended }` | yourself or another admin → `403` |
+| GET | `/api/admin/reports` | `status, page, limit` | admin report rows, newest first |
+| PATCH | `/api/admin/reports/:id` | `{ status: resolved\|dismissed }` | already closed → `409` |
+
+- `activeSwaps` = accepted swaps (in progress); pending requests are not counted.
+- Suspending a user closes their open sockets at once; their next REST request gets `403 ACCOUNT_SUSPENDED`.
+- Approving a pending skill makes it appear in the catalog, search and matches; rejecting it shows
+  the reason to its owner in `/api/me/skills`.
+
 ## Chat (accepted or completed swaps only)
 
 ### REST
@@ -262,9 +285,10 @@ src/
   routes/          URL → middlewares + controller (no logic)
   controllers/     read req, call a service, send response
   services/        business rules (auth, profile, catalog, mySkills, discovery, swap, chat,
-                   rating, report, user) + imageStorage (Cloudinary) + notifier (Socket.IO events)
+                   rating, report, user, admin) + imageStorage (Cloudinary) + notifier (Socket.IO)
+                   + swapView (how a swap looks to each of its two users)
   repositories/    SQL only (user, category, skill, userSkill, swap, message, rating, report,
-                   match*, search*)
+                   admin, match*, search*)
   socket/          index.js (handshake auth, rooms), chat.handlers.js (chat events)
                    * first versions; Marwa may replace the SQL, keeping the function contracts
   moderation/      normalize, blocklist, gemini, index (moderate())

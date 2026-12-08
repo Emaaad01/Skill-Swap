@@ -118,4 +118,7 @@ module.exports = {
   _row(id) {
     return byId(id);
   },
+  _all() {
+    return rows;
+  },
 };

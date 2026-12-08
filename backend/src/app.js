@@ -22,8 +22,8 @@ app.use(
   helmet({
     contentSecurityPolicy: {
       directives: {
-        // Avatars are served from Cloudinary.
-        'img-src': ["'self'", 'data:', 'https://res.cloudinary.com'],
+        // Avatars are served from Cloudinary; blob: is the local preview before an avatar upload.
+        'img-src': ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com'],
       },
     },
   }),

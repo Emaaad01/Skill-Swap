@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Requests | Skill Swap</title>
+    <link rel="stylesheet" href="requests.css">
+    <link rel="stylesheet" href="css/shared.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="main-header">
+        <div class="header-container">
+            <a href="index.html" class="logo">
+                <img src="images/Logo.webp" alt="Skill Swap Logo">
+            </a>
+
+            <nav class="main-nav">
+                <a href="dashboard.html" data-en="Dashboard" data-ar="لوحة التحكم">Dashboard</a>
+                <a href="explore.html" data-en="Explore Skills" data-ar="استكشف المهارات">Explore Skills</a>
+                <a href="matches.html" data-en="Matches" data-ar="التطابقات">Matches</a>
+                <a href="requests.html" class="active"><span data-en="Requests" data-ar="الطلبات">Requests</span><span class="nav-badge" data-requests-badge hidden></span></a>
+                <a href="chat.html" data-en="Messages" data-ar="الرسائل">Messages</a>
+                <a href="profile.html" data-en="Profile" data-ar="الملف الشخصي">Profile</a>
+                <a href="admin.html" data-admin-link hidden data-en="Admin" data-ar="الإدارة">Admin</a>
+                <a href="auth.html" class="nav-logout" data-logout data-en="Log out" data-ar="خروج">Log out</a>
+            </nav>
+
+            <select id="languageSelect" aria-label="Choose language">
+                <option value="en">English</option>
+                <option value="ar">العربية</option>
+            </select>
+        </div>
+    </header>
+
+    <main class="requests-page">
+
+        <!-- Page Heading -->
+        <section class="requests-hero">
+            <div>
+                <span class="section-label"
+                      data-en="YOUR SKILL EXCHANGE"
+                      data-ar="تبادل المهارات الخاص بك">
+                    YOUR SKILL EXCHANGE
+                </span>
+
+                <h1 data-en="Manage Your Requests"
+                    data-ar="إدارة طلباتك">
+                    Manage Your Requests
+                </h1>
+
+                <p data-en="Track your skill exchange requests and manage your connections."
+                   data-ar="تابعي طلبات تبادل المهارات وأديري تواصلك مع الآخرين.">
+                    Track your skill exchange requests and manage your connections.
+                </p>
+            </div>
+        </section>
+
+        <!-- Request Tabs -->
+        <section class="requests-section">
+
+            <div class="requests-tabs">
+                <button class="tab-button active" data-box="incoming"
+                        data-en="Incoming Requests"
+                        data-ar="الطلبات الواردة">
+                    Incoming Requests
+                </button>
+
+                <button class="tab-button" data-box="outgoing"
+                        data-en="Sent Requests"
+                        data-ar="الطلبات المرسلة">
+                    Sent Requests
+                </button>
+
+                <button class="tab-button" data-box="all"
+                        data-en="All"
+                        data-ar="الكل">
+                    All
+                </button>
+            </div>
+
+            <!-- Filters -->
+            <div class="requests-toolbar">
+                <div>
+                    <h2 data-en="Your Requests" data-ar="طلباتك">
+                        Your Requests
+                    </h2>
+                    <p data-en="Review and manage your skill swaps."
+                       data-ar="راجعي طلبات تبادل المهارات وأديريها.">
+                        Review and manage your skill swaps.
+                    </p>
+                </div>
+
+                <select id="statusFilter" aria-label="Filter requests">
+                    <option value="" data-en="All Statuses" data-ar="كل الحالات">All Statuses</option>
+                    <option value="pending" data-en="Pending" data-ar="قيد الانتظار">Pending</option>
+                    <option value="accepted" data-en="Accepted" data-ar="مقبولة">Accepted</option>
+                    <option value="rejected" data-en="Rejected" data-ar="مرفوضة">Rejected</option>
+                    <option value="cancelled" data-en="Cancelled" data-ar="ملغاة">Cancelled</option>
+                    <option value="completed" data-en="Completed" data-ar="مكتملة">Completed</option>
+                </select>
+            </div>
+
+            <!-- Requests List -->
+            <div id="requestsContainer" class="requests-container">
+                <p class="loading-text" data-en="Loading requests..."
+                   data-ar="جاري تحميل الطلبات...">
+                    Loading requests...
+                </p>
+            </div>
+
+            <div id="pager" class="pager"></div>
+
+            <!-- Empty State -->
+            <div id="emptyMessage" class="empty-state" hidden>
+                <div class="empty-icon">↗</div>
+                <h3 data-en="No requests found"
+                    data-ar="لا توجد طلبات">
+                    No requests found
+                </h3>
+                <p data-en="Your skill exchange requests will appear here."
+                   data-ar="ستظهر طلبات تبادل المهارات هنا.">
+                    Your skill exchange requests will appear here.
+                </p>
+                <a href="explore.html" class="explore-link"
+                   data-en="Explore Skills"
+                   data-ar="استكشف المهارات">
+                    Explore Skills
+                </a>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <p data-en="© 2026 Skill Swap. Exchange Skills, Grow Together."
+           data-ar="© 2026 Skill Swap. تبادلوا المهارات وانموا معًا.">
+            © 2026 Skill Swap. Exchange Skills, Grow Together.
+        </p>
+    </footer>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="requests.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Profile | Skill Swap</title>
+    <!-- Same look as the Requests page -->
+    <link rel="stylesheet" href="requests.css">
+    <link rel="stylesheet" href="css/shared.css">
+    <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="main-header">
+        <div class="header-container">
+            <a href="index.html" class="logo">
+                <img src="images/Logo.webp" alt="Skill Swap Logo">
+            </a>
+
+            <nav class="main-nav">
+                <a href="dashboard.html" data-en="Dashboard" data-ar="لوحة التحكم">Dashboard</a>
+                <a href="explore.html" data-en="Explore Skills" data-ar="استكشف المهارات">Explore Skills</a>
+                <a href="matches.html" data-en="Matches" data-ar="التطابقات">Matches</a>
+                <a href="requests.html"><span data-en="Requests" data-ar="الطلبات">Requests</span><span class="nav-badge" data-requests-badge hidden></span></a>
+                <a href="chat.html" data-en="Messages" data-ar="الرسائل">Messages</a>
+                <a href="profile.html" data-en="Profile" data-ar="الملف الشخصي">Profile</a>
+                <a href="admin.html" data-admin-link hidden data-en="Admin" data-ar="الإدارة">Admin</a>
+                <a href="auth.html" class="nav-logout" data-logout data-en="Log out" data-ar="خروج">Log out</a>
+            </nav>
+
+            <select id="languageSelect" aria-label="Choose language">
+                <option value="en">English</option>
+                <option value="ar">العربية</option>
+            </select>
+        </div>
+    </header>
+
+    <main class="requests-page">
+
+        <!-- Profile header (filled by user.js from GET /api/users/:id) -->
+        <section class="requests-hero public-hero" id="profileHero" hidden>
+            <div class="public-hero-content">
+                <div id="profileAvatar"></div>
+
+                <div class="public-hero-text">
+                    <span class="section-label" data-en="SKILL SWAP MEMBER" data-ar="عضو في Skill Swap">
+                        SKILL SWAP MEMBER
+                    </span>
+                    <h1 id="profileName"></h1>
+                    <p id="profileMeta"></p>
+                    <p id="profileRating" class="public-rating"></p>
+                </div>
+
+                <div class="public-hero-actions" id="profileActions"></div>
+            </div>
+        </section>
+
+        <p id="profileError" class="shared-empty" hidden></p>
+
+        <div class="public-grid" id="profileBody" hidden>
+
+            <!-- About -->
+            <section class="requests-section">
+                <h2 class="public-title" data-en="About" data-ar="نبذة">About</h2>
+                <p id="profileBio" class="public-bio"></p>
+                <p id="profileSince" class="person-meta"></p>
+            </section>
+
+            <!-- Skills -->
+            <section class="requests-section">
+                <h2 class="public-title" data-en="Can Teach" data-ar="يستطيع تعليم">Can Teach</h2>
+                <div id="offersList" class="public-skill-list"></div>
+
+                <h2 class="public-title" data-en="Wants to Learn" data-ar="يريد أن يتعلم">Wants to Learn</h2>
+                <div id="wantsList" class="skill-chips"></div>
+            </section>
+
+            <!-- Ratings -->
+            <section class="requests-section public-ratings">
+                <h2 class="public-title" data-en="Ratings" data-ar="التقييمات">Ratings</h2>
+                <div id="ratingsList"></div>
+                <button type="button" id="moreRatings" class="pager-button" hidden
+                        data-en="Show more" data-ar="عرض المزيد">Show more</button>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <p data-en="© 2026 Skill Swap. Exchange Skills, Grow Together."
+           data-ar="© 2026 Skill Swap. تبادلوا المهارات وانموا معًا.">
+            © 2026 Skill Swap. Exchange Skills, Grow Together.
+        </p>
+    </footer>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="user.js"></script>
+</body>
+</html>

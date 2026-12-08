@@ -2,6 +2,8 @@
 
 ## ملخص سريع لهداء (بالعربي)
 
+> **تحديث (2026-12-08):** شغل هداء اتدمج في `frontend/`. الصفحات الناقصة اتبنت بنفس التصميم: التطابقات، والبروفايل العام، والأدمن، والتقييم، والبلاغات، وفلاتر البحث. الجدول في القسم 6 فيه الملفات الحقيقية.
+
 **الملف ده إيه؟** وصف كامل لواجهة موقع Skill Swap: كل صفحة لازم تتعمل، وفيها إيه، وبتكلم الباك اند إزاي. الجزء الإنجليزي اللي تحت مكتوب للـ AI بتاعك.
 
 **الموقع بيعمل إيه؟**
@@ -68,7 +70,6 @@ The backend has no support for them, so building them creates work that can't co
 - File, image or voice messages in chat (text only), message editing or deleting.
 - Push or email notifications (in-site live notifications via Socket.IO only).
 - Following users, friend lists, posts or feeds, comments on profiles (ratings only).
-- Multiple languages with a language switcher (see the UI language rule below).
 
 ---
 
@@ -85,9 +86,9 @@ The backend has no support for them, so building them creates work that can't co
 | Responsive layout (phone + desktop) | Required by the course template |
 | Semantic HTML5: `header`, `nav`, `main`, `section`, `article`, `footer`; `alt` on every image; at least one `<audio controls>` (e.g. a short intro on the home page) | Course rubric: structure, links, CTA buttons, images, audio |
 
-**UI language:** keep the language Heda'a's existing pages already use, and use it **everywhere** (all pages, buttons, messages).
+**UI language:** every page has an **English / العربية** switcher (Heda'a's design). The choice is saved in `localStorage` under `skillSwapLanguage` (only the language, never a token) and applied by `js/session.js` → `applyLanguage()`, which fills every element that has `data-en` and `data-ar`.
 
-- If it's Arabic, set `<html lang="ar" dir="rtl">` and make the layout mirror correctly.
+- Arabic sets `<html lang="ar" dir="rtl">` and the layout mirrors.
 - Backend error messages are in **English**, except moderation reasons, which are in **Arabic**. For an Arabic UI, show your own Arabic text for the common cases: map by `error.code` and `details[].field`, and fall back to the server message.
 - Skill names are shown as stored (most are English, some are Arabic).
 
@@ -285,6 +286,7 @@ A typed `skillName` is 2–80 characters (letters, digits, spaces, `+ # . -`) an
 | POST | `/api/swaps/:id/cancel` | sender | pending → cancelled |
 | POST | `/api/swaps/:id/complete` | either party | sets my "done" flag; when both are set → completed |
 
+- Both are **catalog skill ids** (`skill.id` in a user-skill object, `skill.id` in a search row, `skillId` in a match row), **not** the user-skill row `id`.
 - `offeredSkillId` must be one of **my** approved offers; `requestedSkillId` one of **the receiver's** approved offers. Otherwise `422`.
 - Only one pending request between two people at a time → `409`.
 
@@ -397,38 +399,37 @@ A suspended user is logged out on their next request (`403 ACCOUNT_SUSPENDED`) a
 
 ---
 
-## 6. Pages and what each must contain
+## 6. Pages (as integrated)
 
-Suggested files (keep yours if names differ; just make sure every feature exists):
+Heda'a's pages keep their names and design. The pages marked **new** were added during integration in the same style.
 
-| Page | Must contain | API |
+| File | What it does | API |
 |---|---|---|
-| `index.html` (Home) | Hero + CTA, "how it works" in 3 steps, category list, image(s) with `alt`, `<audio controls>`, footer with links. Logged in → CTA goes to dashboard | `GET /categories`, `GET /me` |
-| `register.html`, `login.html` | Forms with client validation, field errors from `details`, redirect to `next` or the dashboard | auth |
-| `dashboard.html` | Greeting, counts (incoming pending, active swaps), top 3 matches, shortcuts | `/me`, `/swaps?box=incoming&status=pending`, `/matches?limit=3` |
-| `profile.html` (my profile) | Edit name/bio/city/learning mode; avatar upload/preview/delete; change password; **My skills**: two lists (I offer / I want) with add (autocomplete from `/skills?q=` **or** type a new name + category; level for offers), edit, delete; pending/rejected badges | `/me`, `/me/password`, `/me/avatar`, `/me/skills`, `/skills`, `/categories` |
-| `user.html?id=` (public profile) ✅ | Avatar, name, city, mode, bio, ★ average (count), offers/wants, ratings list, **Send swap request**, **Report user** | `/users/:id`, `/users/:id/ratings` |
-| `search.html` | Search box + filters (category, city, mode, level), sort, cards, pagination (12 per page), empty state | `/search/users` |
-| `matches.html` | Cards showing "They teach you: …" / "You teach them: …", score, **Request swap** | `/matches` |
-| Swap request form (modal) | Pick **one of my offers** they want + **one of their offers**, optional message | `/me/skills`, profile/match data, `POST /swaps` |
-| `swaps.html` | Tabs Incoming / Outgoing / All, status filter, swap cards with the buttons from the table in section 5, live updates | `/swaps`, actions, socket `swap:*` |
-| Rating modal ✅ | 1–5 stars + comment, after completion | `POST /swaps/:id/rating` |
-| `chat.html?swapId=` | Header with the other person + skills; messages (mine right / theirs left); **Load older**; send box; typing indicator; ✓✓ read; **Report message**; reconnect catch-up | messages REST + socket |
-| `admin/index.html` ✅ | Tabs: Stats, Categories (CRUD), Skills (pending queue: approve / reject with reason; add/edit), Users (search, suspend/activate), Reports (view message, resolve/dismiss). Hidden for non-admins | admin endpoints |
+| `index.html` + `index.js` | Hero + CTA, about + `<audio controls>` intro, **category chips** (→ Explore filtered), how it works, "Share your skills" form (adds skills through the API, needs login), external link in the footer | `GET /categories`, `GET /me`, `POST /me/skills` |
+| `auth.html` | Login and sign-up in one page (`?mode=signup` opens sign-up). After login goes to `?next=` (pages of this site only) or the dashboard. Shows field errors from `details` | auth |
+| `dashboard.html` | Counts (offers, wants, incoming pending, completed), top 3 matches, recent requests, quick actions | `/me`, `/me/skills`, `/matches?limit=3`, `/swaps` |
+| `explore.html` | Search + filters (category, city, mode, level, sort), 12 per page, **View profile**, **Request exchange** (pop-up) | `/search/users`, `/categories` |
+| `matches.html` **new** | Mutual matches: "They can teach you / You can teach them", score, Request swap | `/matches` |
+| `user.html?id=` **new** | Public profile: avatar, bio, city, mode, ★ average, offers (with level) / wants, ratings list, **Request swap**, **Report** | `/users/:id`, `/users/:id/ratings`, `POST /swaps`, `POST /reports` |
+| `profile.html` | My profile, avatar, password, my skills with autocomplete from the catalog, pending/rejected badges | `/me…`, `/skills`, `/categories` |
+| `requests.html` | Tabs Incoming / Sent / All, status filter, pagination, buttons per role + status, **Open chat**, **Rate** (pop-up) / "Rated ✓", live refresh | `/swaps…`, `POST /swaps/:id/rating`, socket `swap:*` |
+| `chat.html?swapId=` | Conversations, history, **Load older**, live send, typing, **✓✓ read**, **⚑ report message**, reconnect catch-up, ⋯ → other person's profile | messages REST + socket |
+| `admin.html` **new** | Tabs: Overview, Skills (review queue: approve / reject with reason, rename, add, delete unused), Categories (CRUD), Users (search, suspend/activate), Reports (resolve / dismiss / suspend user) | admin endpoints |
 
-**Header on every page:** logo, nav (Home, Search, Matches, My swaps + badge, Profile, Admin if admin), Login/Register or Logout. On load, call `GET /api/me` once to decide what to show.
-
-Suggested structure:
+Shared files:
 
 ```
 frontend/
-  index.html  login.html  register.html  dashboard.html  profile.html  user.html
-  search.html  matches.html  swaps.html  chat.html  admin/index.html
-  css/style.css
-  js/api.js  js/auth.js (current user, guards, header)  js/socket.js  js/ui.js (toasts, modals, stars)
-  js/pages/<page>.js
-  assets/images/  assets/audio/
+  js/api.js       fetch helper (section 4.2)
+  js/session.js   language, current user, Admin link, Log out, requests badge, one Socket.IO connection + notifications
+  js/dialogs.js   pop-ups: swap request, rating, report, one-line text (admin)
+  js/ui.js        toast, avatar, stars, pager, labels
+  css/shared.css  toast, dialogs, badge, pager, filters, cards
+  css/pages.css   public profile + admin layout
+  audio/intro.wav short spoken intro for the home page
 ```
+
+Every logged-in page loads `/socket.io/socket.io.js`, so a new request shows a toast and updates the **Requests** badge on any page.
 
 ---
 

@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Skill Swap</title>
+    <link rel="stylesheet" href="profile.css">
+    <link rel="stylesheet" href="css/shared.css">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <a href="index.html" class="logo">
+            <img src="images/Logo.webp" alt="Skill Swap Logo">
+            <span>Skill Swap</span>
+        </a>
+
+        <nav class="nav">
+            <a href="dashboard.html" data-en="Dashboard" data-ar="لوحة التحكم">Dashboard</a>
+            <a href="explore.html" data-en="Explore Skills" data-ar="استكشف المهارات">Explore Skills</a>
+            <a href="matches.html" data-en="Matches" data-ar="التطابقات">Matches</a>
+            <a href="requests.html"><span data-en="Requests" data-ar="الطلبات">Requests</span><span class="nav-badge" data-requests-badge hidden></span></a>
+            <a href="chat.html" data-en="Messages" data-ar="الرسائل">Messages</a>
+            <a href="profile.html" class="active" data-en="Profile" data-ar="الملف الشخصي">Profile</a>
+            <a href="admin.html" data-admin-link hidden data-en="Admin" data-ar="الإدارة">Admin</a>
+            <a href="auth.html" class="nav-logout" data-logout data-en="Log out" data-ar="خروج">Log out</a>
+        </nav>
+
+        <select id="languageSelect" aria-label="Choose language">
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+        </select>
+    </header>
+
+    <main class="profile-page">
+
+        <!-- Page Heading -->
+        <section class="page-heading">
+            <span class="heading-icon">👤</span>
+            <h1 data-en="My Profile" data-ar="ملفي الشخصي">My Profile</h1>
+            <p data-en="Manage your information and skills"
+               data-ar="أديري معلوماتك ومهاراتك">
+                Manage your information and skills
+            </p>
+        </section>
+
+        <!-- Profile Overview -->
+        <section class="profile-card">
+
+            <div class="avatar-section">
+                <div class="avatar-wrapper">
+                    <img id="profileAvatar" src="images/Logo.webp" alt="Profile Picture">
+                </div>
+
+                <div class="avatar-actions">
+                    <label for="avatarInput" class="upload-button"
+                           data-en="Upload Photo" data-ar="تحميل صورة">
+                        Upload Photo
+                    </label>
+                    <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp" hidden>
+
+                    <button type="button" id="removeAvatarButton" class="remove-button"
+                            data-en="Remove Photo" data-ar="إزالة الصورة">
+                        Remove Photo
+                    </button>
+                </div>
+            </div>
+
+            <div class="profile-summary">
+                <h2 id="profileName">Loading...</h2>
+                <p id="profileEmail"> </p>
+                <p id="profileCity"></p>
+
+                <div class="rating-info">
+                    <span>⭐</span>
+                    <strong id="profileRating">0.0</strong>
+                    <span id="ratingCount">(0 ratings)</span>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Personal Information -->
+        <section class="content-card">
+            <div class="section-heading">
+                <div>
+                    <h2 data-en="Personal Information" data-ar="المعلومات الشخصية">
+                        Personal Information
+                    </h2>
+                    <p data-en="Update your profile details"
+                       data-ar="حدّثي بيانات ملفك الشخصي">
+                        Update your profile details
+                    </p>
+                </div>
+                <span class="section-icon">✏️</span>
+            </div>
+
+            <form id="profileForm">
+
+                <div class="form-group">
+                    <label for="fullName" data-en="Full Name" data-ar="الاسم الكامل">
+                        Full Name
+                    </label>
+                    <input type="text" id="fullName" minlength="2" maxlength="80" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" data-en="Email Address" data-ar="البريد الإلكتروني">
+                        Email Address
+                    </label>
+                    <input type="email" id="email" disabled>
+                </div>
+
+                <div class="form-group">
+                    <label for="city" data-en="City" data-ar="المدينة">City</label>
+                    <input type="text" id="city" maxlength="80">
+                </div>
+
+                <div class="form-group">
+                    <label for="learningMode" data-en="Learning Mode" data-ar="طريقة التعلم">
+                        Learning Mode
+                    </label>
+                    <select id="learningMode">
+                        <option value="online" data-en="Online" data-ar="عن بُعد">Online</option>
+                        <option value="in_person" data-en="In Person" data-ar="وجاهي">In Person</option>
+                        <option value="both" data-en="Both" data-ar="كلاهما">Both</option>
+                    </select>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="bio" data-en="About Me" data-ar="نبذة عني">About Me</label>
+                    <textarea id="bio" maxlength="500" rows="4"
+                        placeholder="Tell others about yourself..."></textarea>
+                    <small data-en="Maximum 500 characters" data-ar="الحد الأقصى 500 حرف">
+                        Maximum 500 characters
+                    </small>
+                </div>
+
+                <button type="submit" class="primary-button"
+                        data-en="Save Changes" data-ar="حفظ التغييرات">
+                    Save Changes
+                </button>
+
+            </form>
+        </section>
+
+        <!-- My Skills -->
+        <section class="skills-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2 data-en="My Skills" data-ar="مهاراتي">My Skills</h2>
+                    <p data-en="Share what you can teach and what you want to learn"
+                       data-ar="أضيفي المهارات التي تستطيعين تعليمها وتريدين تعلمها">
+                        Share what you can teach and what you want to learn
+                    </p>
+                </div>
+                <span class="section-icon">✨</span>
+            </div>
+
+            <div class="skills-grid">
+
+                <!-- Skills I Offer -->
+                <div class="content-card skill-list-card">
+                    <div class="skill-title">
+                        <span class="skill-emoji">🎓</span>
+                        <h3 data-en="Skills I Can Teach" data-ar="مهارات أستطيع تعليمها">
+                            Skills I Can Teach
+                        </h3>
+                    </div>
+
+                    <div id="offersContainer" class="user-skills-list">
+                        <p class="loading-text">Loading skills...</p>
+                    </div>
+
+                    <button type="button" class="add-skill-button" id="addOfferButton"
+                            data-en="+ Add a Skill" data-ar="+ إضافة مهارة">
+                        + Add a Skill
+                    </button>
+                </div>
+
+                <!-- Skills I Want -->
+                <div class="content-card skill-list-card">
+                    <div class="skill-title">
+                        <span class="skill-emoji">📚</span>
+                        <h3 data-en="Skills I Want to Learn" data-ar="مهارات أريد تعلمها">
+                            Skills I Want to Learn
+                        </h3>
+                    </div>
+
+                    <div id="wantsContainer" class="user-skills-list">
+                        <p class="loading-text">Loading skills...</p>
+                    </div>
+
+                    <button type="button" class="add-skill-button" id="addWantButton"
+                            data-en="+ Add a Skill" data-ar="+ إضافة مهارة">
+                        + Add a Skill
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Change Password -->
+        <section class="content-card password-card">
+            <div class="section-heading">
+                <div>
+                    <h2 data-en="Change Password" data-ar="تغيير كلمة المرور">
+                        Change Password
+                    </h2>
+                    <p data-en="Keep your account secure"
+                       data-ar="حافظي على أمان حسابك">
+                        Keep your account secure
+                    </p>
+                </div>
+                <span class="section-icon">🔒</span>
+            </div>
+
+            <form id="passwordForm">
+
+                <div class="form-group">
+                    <label for="currentPassword"
+                           data-en="Current Password" data-ar="كلمة المرور الحالية">
+                        Current Password
+                    </label>
+                    <input type="password" id="currentPassword" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="newPassword"
+                           data-en="New Password" data-ar="كلمة المرور الجديدة">
+                        New Password
+                    </label>
+                    <input type="password" id="newPassword" minlength="8" maxlength="72" required>
+                </div>
+
+                <button type="submit" class="primary-button"
+                        data-en="Update Password" data-ar="تحديث كلمة المرور">
+                    Update Password
+                </button>
+
+            </form>
+        </section>
+
+    </main>
+
+    <!-- Add Skill Dialog -->
+    <dialog id="skillDialog" class="skill-dialog">
+        <form id="skillForm">
+            <h2 id="dialogTitle">Add a Skill</h2>
+
+            <label for="skillName" data-en="Skill Name" data-ar="اسم المهارة">
+                Skill Name
+            </label>
+            <input type="text" id="skillName" minlength="2" maxlength="80" required
+                   list="skillSuggestions" autocomplete="off">
+            <!-- Suggestions from the catalog (GET /api/skills?q=) -->
+            <datalist id="skillSuggestions"></datalist>
+
+            <label for="skillCategory" data-en="Category" data-ar="التصنيف">
+                Category
+            </label>
+            <select id="skillCategory">
+                <option value="">Choose a category</option>
+            </select>
+
+            <div id="skillLevelGroup">
+                <label for="skillLevel" data-en="Your Level" data-ar="مستواك">
+                    Your Level
+                </label>
+                <select id="skillLevel">
+                    <option value="beginner" data-en="Beginner" data-ar="مبتدئ">Beginner</option>
+                    <option value="intermediate" data-en="Intermediate" data-ar="متوسط">Intermediate</option>
+                    <option value="expert" data-en="Expert" data-ar="متقدم">Expert</option>
+                </select>
+            </div>
+
+            <label for="skillDescription" data-en="Description (Optional)" data-ar="الوصف (اختياري)">
+                Description (Optional)
+            </label>
+            <textarea id="skillDescription" maxlength="300" rows="3"></textarea>
+
+            <div class="dialog-actions">
+                <button type="submit" class="primary-button"
+                        data-en="Save Skill" data-ar="حفظ المهارة">
+                    Save Skill
+                </button>
+
+                <button type="button" id="closeSkillDialog" class="cancel-button"
+                        data-en="Cancel" data-ar="إلغاء">
+                    Cancel
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <footer class="footer">
+        <p data-en="© 2026 Skill Swap. Learn, Share, Grow."
+           data-ar="© 2026 Skill Swap. تعلّم، شارك، تطوّر.">
+            © 2026 Skill Swap. Learn, Share, Grow.
+        </p>
+    </footer>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="profile.js"></script>
+
+</body>
+</html>

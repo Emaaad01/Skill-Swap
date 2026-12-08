@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Matches | Skill Swap</title>
+    <!-- Same look as the Requests page -->
+    <link rel="stylesheet" href="requests.css">
+    <link rel="stylesheet" href="css/shared.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="main-header">
+        <div class="header-container">
+            <a href="index.html" class="logo">
+                <img src="images/Logo.webp" alt="Skill Swap Logo">
+            </a>
+
+            <nav class="main-nav">
+                <a href="dashboard.html" data-en="Dashboard" data-ar="لوحة التحكم">Dashboard</a>
+                <a href="explore.html" data-en="Explore Skills" data-ar="استكشف المهارات">Explore Skills</a>
+                <a href="matches.html" class="active" data-en="Matches" data-ar="التطابقات">Matches</a>
+                <a href="requests.html"><span data-en="Requests" data-ar="الطلبات">Requests</span><span class="nav-badge" data-requests-badge hidden></span></a>
+                <a href="chat.html" data-en="Messages" data-ar="الرسائل">Messages</a>
+                <a href="profile.html" data-en="Profile" data-ar="الملف الشخصي">Profile</a>
+                <a href="admin.html" data-admin-link hidden data-en="Admin" data-ar="الإدارة">Admin</a>
+                <a href="auth.html" class="nav-logout" data-logout data-en="Log out" data-ar="خروج">Log out</a>
+            </nav>
+
+            <select id="languageSelect" aria-label="Choose language">
+                <option value="en">English</option>
+                <option value="ar">العربية</option>
+            </select>
+        </div>
+    </header>
+
+    <main class="requests-page">
+
+        <!-- Page Heading -->
+        <section class="requests-hero">
+            <div>
+                <span class="section-label" data-en="MUTUAL MATCHES" data-ar="تطابقات متبادلة">
+                    MUTUAL MATCHES
+                </span>
+
+                <h1 data-en="People You Can Swap With" data-ar="أشخاص يمكنك التبادل معهم">
+                    People You Can Swap With
+                </h1>
+
+                <p data-en="They teach something you want to learn, and you teach something they want. The more skills you share, the higher the score."
+                   data-ar="يعلّمون شيئاً تريد تعلمه، وأنت تعلّم شيئاً يريدونه. كلما زادت المهارات المشتركة زادت النتيجة.">
+                    They teach something you want to learn, and you teach something they want. The more skills you share, the higher the score.
+                </p>
+            </div>
+        </section>
+
+        <!-- Matches -->
+        <section class="requests-section">
+
+            <div class="requests-toolbar">
+                <div>
+                    <h2 data-en="Best Matches First" data-ar="الأفضل أولاً">Best Matches First</h2>
+                    <p id="matchesTotal"></p>
+                </div>
+            </div>
+
+            <div id="matchesContainer" class="card-grid" aria-live="polite">
+                <p class="loading-text" data-en="Loading matches..." data-ar="جاري تحميل التطابقات...">
+                    Loading matches...
+                </p>
+            </div>
+
+            <div id="pager" class="pager"></div>
+
+            <!-- Empty State -->
+            <div id="matchesEmpty" class="shared-empty" hidden>
+                <strong data-en="No matches yet" data-ar="لا توجد تطابقات بعد">No matches yet</strong>
+                <p data-en="Add skills you can teach and skills you want to learn. Matches appear when someone fits both."
+                   data-ar="أضف مهارات تستطيع تعليمها ومهارات تريد تعلمها. تظهر التطابقات عندما يناسبك شخص في الاتجاهين.">
+                    Add skills you can teach and skills you want to learn. Matches appear when someone fits both.
+                </p>
+                <br>
+                <a href="profile.html" class="shared-button-primary"
+                   data-en="Add my skills" data-ar="أضف مهاراتي">Add my skills</a>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <p data-en="© 2026 Skill Swap. Exchange Skills, Grow Together."
+           data-ar="© 2026 Skill Swap. تبادلوا المهارات وانموا معًا.">
+            © 2026 Skill Swap. Exchange Skills, Grow Together.
+        </p>
+    </footer>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="matches.js"></script>
+</body>
+</html>

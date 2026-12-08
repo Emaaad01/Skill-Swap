@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Skill Swap</title>
+    <!-- Same look as the Requests page -->
+    <link rel="stylesheet" href="requests.css">
+    <link rel="stylesheet" href="css/shared.css">
+    <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="main-header">
+        <div class="header-container">
+            <a href="index.html" class="logo">
+                <img src="images/Logo.webp" alt="Skill Swap Logo">
+            </a>
+
+            <nav class="main-nav">
+                <a href="dashboard.html" data-en="Dashboard" data-ar="لوحة التحكم">Dashboard</a>
+                <a href="explore.html" data-en="Explore Skills" data-ar="استكشف المهارات">Explore Skills</a>
+                <a href="requests.html"><span data-en="Requests" data-ar="الطلبات">Requests</span><span class="nav-badge" data-requests-badge hidden></span></a>
+                <a href="chat.html" data-en="Messages" data-ar="الرسائل">Messages</a>
+                <a href="admin.html" class="active" data-admin-link hidden data-en="Admin" data-ar="الإدارة">Admin</a>
+                <a href="auth.html" class="nav-logout" data-logout data-en="Log out" data-ar="خروج">Log out</a>
+            </nav>
+
+            <select id="languageSelect" aria-label="Choose language">
+                <option value="en">English</option>
+                <option value="ar">العربية</option>
+            </select>
+        </div>
+    </header>
+
+    <main class="requests-page">
+
+        <section class="requests-hero">
+            <div>
+                <span class="section-label" data-en="ADMINISTRATION" data-ar="الإدارة">ADMINISTRATION</span>
+                <h1 data-en="Admin Dashboard" data-ar="لوحة الإدارة">Admin Dashboard</h1>
+                <p data-en="Review new skills, manage categories and users, and handle reports."
+                   data-ar="راجع المهارات الجديدة، وأدر التصنيفات والمستخدمين، وتابع البلاغات.">
+                    Review new skills, manage categories and users, and handle reports.
+                </p>
+            </div>
+        </section>
+
+        <section class="requests-section">
+
+            <!-- Tabs -->
+            <div class="requests-tabs" role="tablist">
+                <button class="tab-button active" data-tab="stats" data-en="Overview" data-ar="نظرة عامة">Overview</button>
+                <button class="tab-button" data-tab="skills" data-en="Skills" data-ar="المهارات">Skills</button>
+                <button class="tab-button" data-tab="categories" data-en="Categories" data-ar="التصنيفات">Categories</button>
+                <button class="tab-button" data-tab="users" data-en="Users" data-ar="المستخدمون">Users</button>
+                <button class="tab-button" data-tab="reports" data-en="Reports" data-ar="البلاغات">Reports</button>
+            </div>
+
+            <!-- Overview -->
+            <div class="admin-panel" data-panel="stats">
+                <div class="stats-row" id="statsRow"></div>
+            </div>
+
+            <!-- Skills: moderation queue + catalog -->
+            <div class="admin-panel" data-panel="skills" hidden>
+                <div class="admin-toolbar">
+                    <select id="skillStatus" aria-label="Status">
+                        <option value="pending" data-en="Waiting for review" data-ar="بانتظار المراجعة">Waiting for review</option>
+                        <option value="approved" data-en="Approved" data-ar="معتمدة">Approved</option>
+                        <option value="rejected" data-en="Rejected" data-ar="مرفوضة">Rejected</option>
+                        <option value="" data-en="All" data-ar="الكل">All</option>
+                    </select>
+                    <input type="search" id="skillSearch" maxlength="80" aria-label="Search skills"
+                           placeholder="Search skills" data-en-placeholder="Search skills" data-ar-placeholder="ابحث في المهارات">
+                    <select id="skillCategoryFilter" aria-label="Category">
+                        <option value="" data-en="All categories" data-ar="كل التصنيفات">All categories</option>
+                    </select>
+                </div>
+
+                <form class="admin-toolbar" id="addSkillForm">
+                    <input type="text" id="newSkillName" minlength="2" maxlength="80" required aria-label="New skill name"
+                           placeholder="New skill name" data-en-placeholder="New skill name" data-ar-placeholder="اسم مهارة جديدة">
+                    <select id="newSkillCategory" aria-label="Category">
+                        <option value="" data-en="No category" data-ar="بدون تصنيف">No category</option>
+                    </select>
+                    <button type="submit" class="shared-button-primary" data-en="Add skill" data-ar="إضافة مهارة">Add skill</button>
+                </form>
+
+                <div class="admin-table-wrap">
+                    <table class="admin-table" id="skillsTable"></table>
+                </div>
+                <div class="pager" id="skillsPager"></div>
+            </div>
+
+            <!-- Categories -->
+            <div class="admin-panel" data-panel="categories" hidden>
+                <form class="admin-toolbar" id="addCategoryForm">
+                    <input type="text" id="newCategoryName" minlength="2" maxlength="60" required aria-label="New category"
+                           placeholder="New category name" data-en-placeholder="New category name" data-ar-placeholder="اسم تصنيف جديد">
+                    <button type="submit" class="shared-button-primary" data-en="Add category" data-ar="إضافة تصنيف">Add category</button>
+                </form>
+
+                <div class="admin-table-wrap">
+                    <table class="admin-table" id="categoriesTable"></table>
+                </div>
+            </div>
+
+            <!-- Users -->
+            <div class="admin-panel" data-panel="users" hidden>
+                <div class="admin-toolbar">
+                    <input type="search" id="userSearch" maxlength="100" aria-label="Search users"
+                           placeholder="Name or email" data-en-placeholder="Name or email" data-ar-placeholder="الاسم أو البريد">
+                    <select id="userStatus" aria-label="Status">
+                        <option value="" data-en="All users" data-ar="كل المستخدمين">All users</option>
+                        <option value="active" data-en="Active" data-ar="نشط">Active</option>
+                        <option value="suspended" data-en="Suspended" data-ar="موقوف">Suspended</option>
+                    </select>
+                </div>
+
+                <div class="admin-table-wrap">
+                    <table class="admin-table" id="usersTable"></table>
+                </div>
+                <div class="pager" id="usersPager"></div>
+            </div>
+
+            <!-- Reports -->
+            <div class="admin-panel" data-panel="reports" hidden>
+                <div class="admin-toolbar">
+                    <select id="reportStatus" aria-label="Status">
+                        <option value="open" data-en="Open" data-ar="مفتوحة">Open</option>
+                        <option value="resolved" data-en="Resolved" data-ar="تمت معالجتها">Resolved</option>
+                        <option value="dismissed" data-en="Dismissed" data-ar="مرفوضة">Dismissed</option>
+                        <option value="" data-en="All" data-ar="الكل">All</option>
+                    </select>
+                </div>
+
+                <div class="admin-table-wrap">
+                    <table class="admin-table" id="reportsTable"></table>
+                </div>
+                <div class="pager" id="reportsPager"></div>
+            </div>
+
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <p data-en="© 2026 Skill Swap. Admin area."
+           data-ar="© 2026 Skill Swap. منطقة الإدارة.">
+            © 2026 Skill Swap. Admin area.
+        </p>
+    </footer>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="admin.js"></script>
+</body>
+</html>

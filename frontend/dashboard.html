@@ -1,0 +1,353 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102A56">
+  <title>Dashboard | Skill Swap</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="css/shared.css">
+</head>
+
+<body>
+  <div class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <a href="index.html" class="brand">
+        <img src="images/Logo.webp" alt="Skill Swap logo">
+        <span>Skill<span class="brand-accent">Swap</span></span>
+      </a>
+
+      <div class="sidebar-label" data-en="MENU" data-ar="القائمة">MENU</div>
+
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="nav-link active">
+          <span class="nav-icon">⌂</span>
+          <span data-en="Dashboard" data-ar="لوحة التحكم">Dashboard</span>
+        </a>
+
+        <a href="explore.html" class="nav-link">
+          <span class="nav-icon">⌕</span>
+          <span data-en="Explore Skills" data-ar="استكشف المهارات">Explore Skills</span>
+        </a>
+
+        <a href="profile.html" class="nav-link">
+          <span class="nav-icon">◉</span>
+          <span data-en="My Profile" data-ar="ملفي الشخصي">My Profile</span>
+        </a>
+
+        <a href="matches.html" class="nav-link">
+          <span class="nav-icon">✦</span>
+          <span data-en="My Matches" data-ar="التطابقات">My Matches</span>
+        </a>
+
+        <a href="requests.html" class="nav-link">
+          <span class="nav-icon">⇄</span>
+          <span data-en="Swap Requests" data-ar="طلبات التبادل">Swap Requests</span>
+          <span class="nav-badge" data-requests-badge hidden></span>
+        </a>
+
+        <a href="chat.html" class="nav-link">
+          <span class="nav-icon">✉</span>
+          <span data-en="Messages" data-ar="الرسائل">Messages</span>
+        </a>
+
+        <a href="admin.html" class="nav-link" data-admin-link hidden>
+          <span class="nav-icon">⚙</span>
+          <span data-en="Admin" data-ar="الإدارة">Admin</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-help">
+          <span class="help-icon">✦</span>
+          <h3 data-en="Keep learning!" data-ar="استمر بالتعلم!">Keep learning!</h3>
+          <p data-en="Every skill you share creates a new opportunity."
+             data-ar="كل مهارة تشاركها تفتح لك فرصة جديدة.">
+            Every skill you share creates a new opportunity.
+          </p>
+          <a href="explore.html" data-en="Explore now →" data-ar="استكشف الآن ←">
+            Explore now →
+          </a>
+        </div>
+
+        <a href="auth.html" class="logout-link" data-logout>
+          <span>↪</span>
+          <span data-en="Log out" data-ar="تسجيل الخروج">Log out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <header class="topbar">
+        <div class="mobile-brand">
+          <img src="images/Logo.webp" alt="Skill Swap logo">
+          <span>Skill<span class="brand-accent">Swap</span></span>
+        </div>
+
+        <div class="topbar-actions">
+          <label class="language-control" for="languageSelect">
+            <span>◎</span>
+            <select id="languageSelect" aria-label="Choose language">
+              <option value="en">English</option>
+              <option value="ar">العربية</option>
+            </select>
+          </label>
+
+          <a href="profile.html" class="topbar-profile" aria-label="My profile">
+            <span class="profile-avatar" id="headerAvatar">?</span>
+          </a>
+        </div>
+      </header>
+
+      <div class="dashboard-content">
+
+        <!-- Welcome -->
+        <section class="welcome-section">
+          <div>
+            <span class="eyebrow" data-en="YOUR LEARNING SPACE"
+                  data-ar="مساحتك للتعلم">YOUR LEARNING SPACE</span>
+
+            <h1 data-en="Your Dashboard"  data-ar="لوحة التحكم">
+                Your Dashboard
+            </h1>
+
+           <p data-en="Manage your skills, discover new opportunities, and track your progress."
+              data-ar="أدر مهاراتك، واكتشف فرصًا جديدة، وتابع تقدمك.">
+              Manage your skills, discover new opportunities, and track your progress.
+           </p>
+          </div>
+
+          <a href="explore.html" class="primary-button">
+            <span>＋</span>
+            <span data-en="Find Skills" data-ar="ابحث عن مهارات">Find Skills</span>
+          </a>
+        </section>
+
+        <!-- Statistics -->
+        <section class="stats-grid" aria-label="Dashboard statistics">
+
+          <article class="stat-card stat-blue">
+            <div class="stat-top">
+              <span data-en="Skills Offered" data-ar="مهارات أقدمها">Skills Offered</span>
+              <span class="stat-icon">↗</span>
+            </div>
+            <strong id="offeredCount">—</strong>
+            <p data-en="Skills you can teach" data-ar="مهارات يمكنك تعليمها">
+              Skills you can teach
+            </p>
+          </article>
+
+          <article class="stat-card stat-turquoise">
+            <div class="stat-top">
+              <span data-en="Skills Wanted" data-ar="مهارات أريد تعلمها">Skills Wanted</span>
+              <span class="stat-icon">✦</span>
+            </div>
+            <strong id="wantedCount">—</strong>
+            <p data-en="Skills you want to learn" data-ar="مهارات ترغب بتعلمها">
+              Skills you want to learn
+            </p>
+          </article>
+
+          <article class="stat-card stat-violet">
+            <div class="stat-top">
+              <span data-en="Incoming Requests" data-ar="الطلبات الواردة">Incoming Requests</span>
+              <span class="stat-icon">⇄</span>
+            </div>
+            <strong id="incomingCount">—</strong>
+            <p data-en="Requests waiting for you" data-ar="طلبات بانتظار ردك">
+              Requests waiting for you
+            </p>
+          </article>
+
+          <article class="stat-card stat-amber">
+            <div class="stat-top">
+              <span data-en="Completed Swaps" data-ar="عمليات تبادل مكتملة">Completed Swaps</span>
+              <span class="stat-icon">✓</span>
+            </div>
+            <strong id="completedCount">—</strong>
+            <p data-en="Successful skill exchanges" data-ar="عمليات تبادل ناجحة">
+              Successful skill exchanges
+            </p>
+          </article>
+
+        </section>
+
+        <!-- Main Dashboard Grid -->
+        <div class="dashboard-grid">
+
+          <section class="content-card matches-card">
+            <div class="section-heading">
+              <div>
+                <span class="section-kicker" data-en="YOUR OPPORTUNITIES"
+                      data-ar="فرصك الجديدة">YOUR OPPORTUNITIES</span>
+                <h2 data-en="Suggested Matches" data-ar="تطابقات مقترحة">
+                  Suggested Matches
+                </h2>
+              </div>
+              <a href="matches.html" class="text-link"
+                 data-en="View all →" data-ar="عرض الكل ←">View all →</a>
+            </div>
+
+            <div id="matchesContainer" class="matches-container">
+              <p class="loading-message" data-en="Loading matches..."
+                 data-ar="جاري تحميل التطابقات...">Loading matches...</p>
+            </div>
+
+            <div id="matchesEmpty" class="empty-message" hidden>
+              <span>✦</span>
+              <p data-en="No matches available yet."
+                 data-ar="لا توجد تطابقات متاحة حاليًا.">
+                No matches available yet.
+              </p>
+              <a href="profile.html" data-en="Add your skills"
+                 data-ar="أضف مهاراتك">Add your skills</a>
+            </div>
+          </section>
+
+          <section class="content-card quick-actions-card">
+            <div class="section-heading">
+              <div>
+                <span class="section-kicker" data-en="GET STARTED"
+                      data-ar="ابدأ الآن">GET STARTED</span>
+                <h2 data-en="Quick Actions" data-ar="إجراءات سريعة">
+                  Quick Actions
+                </h2>
+              </div>
+            </div>
+
+            <a href="profile.html" class="quick-action action-profile">
+              <span class="action-icon">◉</span>
+              <span>
+                <strong data-en="Update Profile" data-ar="تحديث الملف الشخصي">
+                  Update Profile
+                </strong>
+                <small data-en="Keep your information updated"
+                       data-ar="حافظ على تحديث معلوماتك">
+                  Keep your information updated
+                </small>
+              </span>
+              <span class="action-arrow">→</span>
+            </a>
+
+            <a href="profile.html" class="quick-action action-skills">
+              <span class="action-icon">✦</span>
+              <span>
+                <strong data-en="Manage My Skills" data-ar="إدارة مهاراتي">
+                  Manage My Skills
+                </strong>
+                <small data-en="Add skills to teach or learn"
+                       data-ar="أضف مهارات للتعليم أو التعلم">
+                  Add skills to teach or learn
+                </small>
+              </span>
+              <span class="action-arrow">→</span>
+            </a>
+
+            <a href="requests.html" class="quick-action action-requests">
+              <span class="action-icon">⇄</span>
+              <span>
+                <strong data-en="Manage Requests" data-ar="إدارة الطلبات">
+                  Manage Requests
+                </strong>
+                <small data-en="Review your swap requests"
+                       data-ar="راجع طلبات التبادل">
+                  Review your swap requests
+                </small>
+              </span>
+              <span class="action-arrow">→</span>
+            </a>
+
+            <a href="explore.html" class="quick-action action-explore">
+              <span class="action-icon">⌕</span>
+              <span>
+                <strong data-en="Discover People" data-ar="اكتشف أشخاصًا">
+                  Discover People
+                </strong>
+                <small data-en="Find people with matching skills"
+                       data-ar="اعثر على أشخاص بمهارات مناسبة">
+                  Find people with matching skills
+                </small>
+              </span>
+              <span class="action-arrow">→</span>
+            </a>
+          </section>
+
+          <!-- Recent Requests -->
+          <section class="content-card recent-card">
+            <div class="section-heading">
+              <div>
+                <span class="section-kicker" data-en="STAY UPDATED"
+                      data-ar="ابقَ على اطلاع">STAY UPDATED</span>
+                <h2 data-en="Recent Requests" data-ar="أحدث الطلبات">
+                  Recent Requests
+                </h2>
+              </div>
+              <a href="requests.html" class="text-link"
+                 data-en="View all →" data-ar="عرض الكل ←">View all →</a>
+            </div>
+
+            <div id="recentRequestsContainer">
+              <p class="loading-message" data-en="Loading requests..."
+                 data-ar="جاري تحميل الطلبات...">Loading requests...</p>
+            </div>
+
+            <div id="recentRequestsEmpty" class="empty-message" hidden>
+              <span>⇄</span>
+              <p data-en="No recent requests yet."
+                 data-ar="لا توجد طلبات حديثة حتى الآن.">
+                No recent requests yet.
+              </p>
+            </div>
+          </section>
+
+          <!-- Learning Banner -->
+          <section class="learning-banner">
+            <div class="banner-decoration decoration-one"></div>
+            <div class="banner-decoration decoration-two"></div>
+
+            <span class="banner-label" data-en="GROW TOGETHER"
+                  data-ar="نتطور معًا">GROW TOGETHER</span>
+
+            <h2 data-en="Your next skill starts with a connection."
+                data-ar="مهارتك القادمة تبدأ بتواصل جديد.">
+              Your next skill starts with a connection.
+            </h2>
+
+            <p data-en="Share what you know. Learn what you love."
+               data-ar="شارك ما تعرفه، وتعلم ما تحبه.">
+              Share what you know. Learn what you love.
+            </p>
+
+            <a href="explore.html" class="banner-button"
+               data-en="Explore Skills →" data-ar="استكشف المهارات ←">
+              Explore Skills →
+            </a>
+          </section>
+
+        </div>
+
+        <footer class="dashboard-footer">
+          <p data-en="© 2026 Skill Swap. Learn, share, and grow together."
+             data-ar="© 2026 Skill Swap. تعلم وشارك وتطور معنا.">
+            © 2026 Skill Swap. Learn, share, and grow together.
+          </p>
+        </footer>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>

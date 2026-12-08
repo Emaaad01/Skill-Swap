@@ -1,0 +1,215 @@
+/* Layout for the pages added during integration: public profile (user.html) and admin (admin.html).
+   They reuse requests.css for the header, hero and white sections. */
+
+[hidden] {
+    display: none !important;
+}
+
+/* ---------- Public profile ---------- */
+
+.public-hero-content {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    flex-wrap: wrap;
+}
+
+.public-hero-text {
+    flex: 1;
+    min-width: 200px;
+}
+
+.public-hero-text p {
+    margin-top: 4px;
+}
+
+.public-rating .rating-stars {
+    color: #FFD36A;
+}
+
+.public-hero-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.public-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.public-ratings {
+    grid-column: 1 / -1;
+}
+
+.public-title {
+    margin: 4px 0 14px;
+    color: #102A56;
+    font-size: 19px;
+}
+
+.public-title:not(:first-child) {
+    margin-top: 26px;
+}
+
+.public-bio {
+    margin-bottom: 12px;
+    line-height: 1.8;
+    white-space: pre-line;
+}
+
+.public-skill-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.public-skill {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #E5ECF5;
+}
+
+.public-skill p {
+    width: 100%;
+}
+
+.public-rating-item {
+    padding: 16px 0;
+    border-bottom: 1px solid #E5ECF5;
+}
+
+.public-rating-item:last-child {
+    border-bottom: none;
+}
+
+.score-pill-plain {
+    margin-inline-start: auto;
+    font-size: 18px;
+}
+
+.public-rating-comment {
+    margin-top: 10px;
+    line-height: 1.7;
+}
+
+/* ---------- Admin ---------- */
+
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+}
+
+.admin-stat {
+    padding: 22px;
+    border-radius: 16px;
+    background: #F4F8FD;
+    border: 1px solid #E5ECF5;
+}
+
+.admin-stat strong {
+    display: block;
+    color: #102A56;
+    font-size: 32px;
+}
+
+.admin-stat span {
+    color: #7B8BA2;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.admin-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.admin-toolbar input,
+.admin-toolbar select {
+    width: auto;
+    flex: 1;
+    min-width: 160px;
+}
+
+.admin-table-wrap {
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #E5ECF5;
+    text-align: start;
+    vertical-align: top;
+}
+
+.admin-table th {
+    color: #7B8BA2;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.admin-table td .shared-button-primary,
+.admin-table td .shared-button-secondary,
+.admin-table td .shared-button-danger {
+    padding: 7px 12px;
+    font-size: 13px;
+    margin: 2px;
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #EEF4FB;
+    color: #174A8B;
+}
+
+.status-pill.pending,
+.status-pill.open {
+    background: #FFF5E5;
+    color: #B7791F;
+}
+
+.status-pill.approved,
+.status-pill.active,
+.status-pill.resolved {
+    background: #E6F8F7;
+    color: #138A84;
+}
+
+.status-pill.rejected,
+.status-pill.suspended {
+    background: #FDECEE;
+    color: #D34D5B;
+}
+
+.reported-message {
+    margin-top: 6px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: #F4F8FD;
+    font-style: italic;
+}
+
+@media (max-width: 800px) {
+    .public-grid {
+        grid-template-columns: 1fr;
+    }
+}

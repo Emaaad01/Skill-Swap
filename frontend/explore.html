@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore Skills | Skill Swap</title>
+    <link rel="stylesheet" href="explore.css">
+    <link rel="stylesheet" href="css/shared.css">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+
+        <a href="index.html" class="logo">
+            💡 Skill Swap
+        </a>
+
+        <nav>
+            <a href="dashboard.html" data-en="Dashboard" data-ar="لوحة التحكم">Dashboard</a>
+            <a href="explore.html" class="active"
+               data-en="Explore Skills" data-ar="استكشف المهارات">
+                Explore Skills
+            </a>
+            <a href="matches.html" data-en="Matches" data-ar="التطابقات">Matches</a>
+            <a href="requests.html"><span data-en="Requests" data-ar="الطلبات">Requests</span><span class="nav-badge" data-requests-badge hidden></span></a>
+            <a href="chat.html" data-en="Messages" data-ar="الرسائل">Messages</a>
+            <a href="profile.html" data-en="Profile" data-ar="الملف الشخصي">Profile</a>
+            <a href="admin.html" data-admin-link hidden data-en="Admin" data-ar="الإدارة">Admin</a>
+            <a href="auth.html" class="nav-logout" data-logout data-en="Log out" data-ar="خروج">Log out</a>
+        </nav>
+
+        <select id="languageSelect">
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+        </select>
+
+    </header>
+
+
+    <!-- Hero Section -->
+    <section class="page-hero">
+
+        <div class="hero-decoration">💡</div>
+
+        <span class="hero-label"
+              data-en="LEARN • SHARE • GROW"
+              data-ar="تعلّم • شارك • تطوّر">
+            LEARN • SHARE • GROW
+        </span>
+
+        <h1 data-en="Discover Skills. Connect. Exchange!"
+            data-ar="اكتشف المهارات، تواصل، وتبادل!">
+            Discover Skills. Connect. Exchange!
+        </h1>
+
+        <p data-en="Find people who can teach you something new, and share what you know with them."
+           data-ar="اعثر على أشخاص يعلمونك مهارات جديدة، وشاركهم ما تعرفه من مهارات.">
+            Find people who can teach you something new, and share what you know with them.
+        </p>
+
+    </section>
+
+
+    <!-- Search Section -->
+    <section class="search-section">
+
+        <h2 data-en="🔎 Find Your Next Skill"
+            data-ar="🔎 ابحث عن مهارتك القادمة">
+            🔎 Find Your Next Skill
+        </h2>
+
+        <div class="search-box">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="What do you want to learn?"
+            >
+
+            <button id="searchButton"
+                    data-en="Search"
+                    data-ar="بحث">
+                Search
+            </button>
+
+        </div>
+
+        <!-- Filters (sent to GET /api/search/users) -->
+        <div class="filters-bar">
+            <select id="categoryFilter" aria-label="Category">
+                <option value="" data-en="All categories" data-ar="كل التصنيفات">All categories</option>
+            </select>
+
+            <input type="text" id="cityFilter" maxlength="80" aria-label="City"
+                   placeholder="City"
+                   data-en-placeholder="City" data-ar-placeholder="المدينة">
+
+            <select id="modeFilter" aria-label="Learning mode">
+                <option value="" data-en="Any mode" data-ar="أي طريقة">Any mode</option>
+                <option value="online" data-en="Online" data-ar="عن بُعد">Online</option>
+                <option value="in_person" data-en="In person" data-ar="وجاهي">In person</option>
+                <option value="both" data-en="Online & in person" data-ar="عن بُعد ووجاهي">Online &amp; in person</option>
+            </select>
+
+            <select id="levelFilter" aria-label="Level">
+                <option value="" data-en="Any level" data-ar="أي مستوى">Any level</option>
+                <option value="beginner" data-en="Beginner" data-ar="مبتدئ">Beginner</option>
+                <option value="intermediate" data-en="Intermediate" data-ar="متوسط">Intermediate</option>
+                <option value="expert" data-en="Expert" data-ar="متقدم">Expert</option>
+            </select>
+
+            <select id="sortFilter" aria-label="Sort">
+                <option value="rating" data-en="Top rated" data-ar="الأعلى تقييماً">Top rated</option>
+                <option value="newest" data-en="Newest" data-ar="الأحدث">Newest</option>
+            </select>
+        </div>
+
+        <p data-en="Search by skill name or keyword."
+           data-ar="ابحث باستخدام اسم المهارة أو كلمة مرتبطة بها.">
+            Search by skill name or keyword.
+        </p>
+
+    </section>
+
+
+    <!-- Skills Section -->
+    <section class="results-section">
+
+        <div class="section-heading">
+            <div>
+                <span class="small-title"
+                      data-en="DISCOVER & CONNECT"
+                      data-ar="اكتشف وتواصل">
+                    DISCOVER & CONNECT
+                </span>
+
+                <h2 data-en="Skills Shared by Our Community"
+                    data-ar="مهارات يشاركها مجتمعنا">
+                    Skills Shared by Our Community
+                </h2>
+            </div>
+
+            <span class="skills-count" id="skillsCount">0 Skills</span>
+        </div>
+
+        <div id="skillsContainer" class="skills-container">
+
+            <!-- User skills will appear here -->
+
+        </div>
+
+        <div id="pager" class="pager"></div>
+
+        <div id="emptyMessage" class="empty-message">
+
+            <div class="empty-icon">🌱</div>
+
+            <h3 data-en="No skills found yet!"
+                data-ar="لا توجد مهارات حاليًا!">
+                No skills found yet!
+            </h3>
+
+            <p data-en="Be the first to share your skills with the community."
+               data-ar="كن أول من يشارك مهاراته مع المجتمع.">
+                Be the first to share your skills with the community.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- Call To Action -->
+    <section class="join-section">
+
+        <div class="join-icon">🤝</div>
+
+        <h2 data-en="Have a Skill to Share?"
+            data-ar="هل لديك مهارة تود مشاركتها؟">
+            Have a Skill to Share?
+        </h2>
+
+        <p data-en="Share what you know and find someone who can teach you something new."
+           data-ar="شارك ما تعرفه وابحث عن شخص يستطيع تعليمك شيئًا جديدًا.">
+            Share what you know and find someone who can teach you something new.
+        </p>
+
+        <a href="profile.html"
+           class="join-button"
+           data-en="Share Your Skills"
+           data-ar="شارك مهاراتك">
+            Share Your Skills
+        </a>
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2026 Skill Swap. All rights reserved. 💙</p>
+    </footer>
+
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="explore.js"></script>
+
+</body>
+</html>

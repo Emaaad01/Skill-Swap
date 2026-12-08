@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102A56">
+
+  <title>Messages | Skill Swap</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="chat.css">
+  <link rel="stylesheet" href="css/shared.css">
+</head>
+
+<body>
+
+  <div class="chat-layout">
+
+    <!-- Sidebar -->
+    <aside class="chat-sidebar">
+
+      <a href="dashboard.html" class="chat-brand">
+        <img src="images/Logo.webp" alt="Skill Swap logo">
+        <span>Skill<span>Swap</span></span>
+      </a>
+
+      <div class="chat-sidebar-heading">
+        <h2 data-en="Messages" data-ar="المحادثات">Messages</h2>
+        <span class="conversation-count" id="conversationCount">0</span>
+      </div>
+
+      <div class="chat-search">
+        <span>⌕</span>
+        <input
+          type="search"
+          id="conversationSearch"
+          placeholder="Search conversations..."
+          data-en-placeholder="Search conversations..."
+          data-ar-placeholder="ابحث في المحادثات..."
+          aria-label="Search conversations">
+      </div>
+
+      <div class="conversation-list" id="conversationList">
+        <div class="conversation-loading"
+             data-en="Loading conversations..."
+             data-ar="جاري تحميل المحادثات...">
+          Loading conversations...
+        </div>
+      </div>
+
+      <a href="dashboard.html" class="back-dashboard">
+        <span>←</span>
+        <span data-en="Back to Dashboard" data-ar="العودة للوحة التحكم">
+          Back to Dashboard
+        </span>
+      </a>
+
+    </aside>
+
+    <!-- Chat Main -->
+    <main class="chat-main">
+
+      <header class="chat-topbar">
+
+        <div class="chat-page-title">
+          <h1 data-en="Your Messages" data-ar="رسائلك">Your Messages</h1>
+          <p data-en="Connect, communicate, and exchange skills."
+             data-ar="تواصل وتحدث وتبادل المهارات.">
+            Connect, communicate, and exchange skills.
+          </p>
+        </div>
+
+        <label class="language-control" for="languageSelect">
+          <span>◎</span>
+          <select id="languageSelect" aria-label="Choose language">
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+          </select>
+        </label>
+
+      </header>
+
+      <!-- Empty Chat State -->
+      <section class="chat-empty" id="chatEmpty">
+
+        <div class="empty-chat-icon">
+          <span>✉</span>
+          <i></i>
+        </div>
+
+        <h2 data-en="Your conversations start here"
+            data-ar="محادثاتك تبدأ من هنا">
+          Your conversations start here
+        </h2>
+
+        <p data-en="Choose a conversation to start exchanging ideas and skills."
+           data-ar="اختر محادثة لتبدأ بتبادل الأفكار والمهارات.">
+          Choose a conversation to start exchanging ideas and skills.
+        </p>
+
+        <a href="requests.html" class="empty-chat-button"
+           data-en="View Swap Requests"
+           data-ar="عرض طلبات التبادل">
+          View Swap Requests
+        </a>
+
+      </section>
+
+      <!-- Active Conversation -->
+      <section class="active-chat" id="activeChat" hidden>
+
+        <div class="conversation-header">
+
+          <div class="conversation-person">
+            <div class="person-avatar" id="chatAvatar">?</div>
+
+            <div>
+              <h2 id="chatPersonName">User</h2>
+              <span class="person-status" id="chatStatus"
+                    data-en="Conversation"
+                    data-ar="محادثة">
+                Conversation
+              </span>
+            </div>
+          </div>
+
+          <button class="chat-details-button" id="chatDetailsButton"
+                  type="button" aria-label="Conversation details">
+            ⋯
+          </button>
+
+        </div>
+
+        <div class="swap-info" id="swapInfo">
+          <span>✦</span>
+          <p id="swapInfoText"
+             data-en="Your skill exchange conversation"
+             data-ar="محادثة تبادل المهارات الخاصة بك">
+            Your skill exchange conversation
+          </p>
+        </div>
+
+        <div class="messages-area" id="messagesArea"
+             aria-live="polite">
+          <p class="messages-loading"
+             data-en="Loading messages..."
+             data-ar="جاري تحميل الرسائل...">
+            Loading messages...
+          </p>
+        </div>
+
+        <form class="message-form" id="messageForm">
+
+          <input
+            type="text"
+            id="messageInput"
+            maxlength="2000"
+            placeholder="Write your message..."
+            data-en-placeholder="Write your message..."
+            data-ar-placeholder="اكتب رسالتك..."
+            autocomplete="off"
+            required>
+
+          <button type="submit" id="sendMessageButton"
+                  aria-label="Send message">
+            <span>➤</span>
+          </button>
+
+        </form>
+
+        <p class="chat-footer-note"
+           data-en="Keep your conversations respectful and friendly."
+           data-ar="حافظ على محادثاتك محترمة وودية.">
+          Keep your conversations respectful and friendly.
+        </p>
+
+      </section>
+
+    </main>
+
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="chat.js"></script>
+
+</body>
+</html>

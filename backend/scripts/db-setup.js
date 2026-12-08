@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const mysql = require('mysql2/promise');
 const config = require('../src/config/env');
+const { connectionSecurity } = require('../src/config/dbSecurity');
 
 const DATABASE_DIR = path.join(__dirname, '../../database');
 const FILES = ['schema.sql', 'seed.sql'];
@@ -30,7 +31,7 @@ async function main() {
     port,
     user,
     password,
-    ssl: ssl ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined,
+    ...connectionSecurity({ host, ssl }),
     charset: 'utf8mb4',
     multipleStatements: true, // only here, for running whole .sql files; the app pool keeps it off
   });

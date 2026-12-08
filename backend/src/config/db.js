@@ -2,6 +2,7 @@
 // Always use placeholders: pool.query('SELECT ... WHERE id = ?', [id]); never build SQL with strings.
 const mysql = require('mysql2/promise');
 const config = require('./env');
+const { connectionSecurity } = require('./dbSecurity');
 
 const pool = mysql.createPool({
   host: config.db.host,
@@ -9,8 +10,7 @@ const pool = mysql.createPool({
   user: config.db.user,
   password: config.db.password,
   database: config.db.database,
-  // TiDB Cloud requires TLS; local MySQL does not.
-  ssl: config.db.ssl ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined,
+  ...connectionSecurity(config.db),
   charset: 'utf8mb4',
   waitForConnections: true,
   connectionLimit: 10,
@@ -19,6 +19,15 @@ const pool = mysql.createPool({
   timezone: 'Z',
   // DECIMAL (e.g. rating_avg) comes back as a number, not a string.
   decimalNumbers: true,
+});
+
+// `timezone: 'Z'` only tells mysql2 how to read dates. The server fills CURRENT_TIMESTAMP in its own
+// time zone, which on a Windows MySQL is local time (Jordan, UTC+3), so new rows would look 3 hours
+// in the future. Every new connection is switched to UTC before its first query runs.
+pool.pool.on('connection', (connection) => {
+  connection.query("SET time_zone = '+00:00'", (err) => {
+    if (err) console.error('[db] could not set time_zone to UTC:', err.code || err.message);
+  });
 });
 
 /** Runs SELECT 1; resolves true if the database answers. */

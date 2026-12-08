@@ -5,14 +5,17 @@
   "description": "Skill Swap backend: Express 5 REST API + static frontend",
   "main": "src/server.js",
   "engines": {
-    "node": ">=22"
+    "node": "22.x"
   },
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "jest --runInBand",
     "db:setup": "node scripts/db-setup.js",
-    "seed:admin": "node scripts/seed-admin.js"
+    "seed:admin": "node scripts/seed-admin.js",
+    "smoke": "node scripts/smoke.js",
+    "db:setup:prod": "node --env-file=.env.production scripts/db-setup.js",
+    "seed:admin:prod": "node --env-file=.env.production scripts/seed-admin.js"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",

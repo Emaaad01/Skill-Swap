@@ -66,6 +66,16 @@ if (isProduction) {
   if (config.jwt.secret === PLACEHOLDER_SECRET || config.jwt.secret.length < 32) {
     throw new Error('JWT_SECRET must be a random string of at least 32 characters in production');
   }
+  if (!config.db.ssl) {
+    console.warn('[env] DB_SSL is false in production; TiDB Cloud refuses connections without TLS.');
+  }
+  // Optional services: the app still runs without them, but say so loudly in the Render logs.
+  if (!config.cloudinaryUrl) {
+    console.warn('[env] CLOUDINARY_URL is empty: avatar uploads will answer 503.');
+  }
+  if (!config.gemini.apiKey) {
+    console.warn('[env] GEMINI_API_KEY is empty: new custom skills will wait for admin review.');
+  }
 } else if (!isTest && config.jwt.secret === PLACEHOLDER_SECRET) {
   console.warn('[env] JWT_SECRET is the placeholder value; fine locally, never in production.');
 }

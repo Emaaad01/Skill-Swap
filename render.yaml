@@ -1,0 +1,52 @@
+# Render Blueprint: one free web service that runs the Express API, Socket.IO and serves frontend/.
+# Render dashboard → New → Blueprint → pick this repo. Values marked `sync: false` are asked once
+# during that first setup (they are secrets, so they live only in Render, never in git).
+# Full walkthrough: backend/README.md → "Deploy (Render + TiDB Cloud)".
+services:
+  - type: web
+    name: skill-swap
+    runtime: node
+    plan: free
+    region: frankfurt # closest free region to Jordan; create the TiDB cluster in Frankfurt too
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    # With rootDir set, Render only redeploys on changes under backend/. The frontend and the SQL
+    # files are outside it, so list them too (paths are relative to the repository root).
+    buildFilter:
+      paths:
+        - backend/**
+        - frontend/**
+        - database/**
+      ignoredPaths:
+        - backend/tests/**
+        - backend/README.md
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_SECRET
+        generateValue: true # random 256-bit value, created once
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: DB_HOST
+        sync: false # e.g. gateway01.eu-central-1.prod.aws.tidbcloud.com
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_USER
+        sync: false # TiDB users look like xxxxxxxx.root
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: skill_swap
+      - key: DB_SSL
+        value: "true"
+      - key: CLOUDINARY_URL
+        sync: false # cloudinary://<key>:<secret>@<cloud_name>
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash-lite

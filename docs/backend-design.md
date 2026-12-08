@@ -684,7 +684,7 @@ GEMINI_MODEL=gemini-2.5-flash-lite
 
 Avoid: Aiven MySQL (free tier retired Nov 2026), PlanetScale (no free tier), Perspective API (shuts down 31 Dec 2026), Render Postgres free (expires after 30 days).
 
-**Render settings:** root directory `backend`, build `npm ci`, start `npm start`, health check `/api/health`, env vars from section 14 with `NODE_ENV=production`, `DB_SSL=true`.
+**Render settings** are in `render.yaml` (a Render Blueprint): root directory `backend`, build `npm ci`, start `npm start`, health check `/api/health`, Node 22, region Frankfurt, env vars from section 14 with `NODE_ENV=production`, `DB_SSL=true`, and a build filter so changes to `frontend/` and `database/` also redeploy. Step-by-step: `backend/README.md` → "Deploy".
 
 **Before a demo:** open the site 1–2 minutes early to wake it up.
 
@@ -693,7 +693,7 @@ Avoid: Aiven MySQL (free tier retired Nov 2026), PlanetScale (no free tier), Per
 ## 16. Testing
 
 - **Postman collection** (`docs/postman/`) covering every endpoint, with an environment for local and production. It doubles as API documentation for the frontend.
-- **Jest + Supertest** against a local test database `skill_swap_test` (schema reloaded before the suite). Gemini and Cloudinary are mocked.
+- **Jest + Supertest** against in-memory fake repositories (`backend/tests/helpers/`), so the suite runs anywhere with no database. Gemini and Cloudinary are mocked. The real SQL is exercised by `npm run smoke` and the Postman collection against MySQL/TiDB.
 
 Test cases for the Stage 3 table:
 
@@ -733,7 +733,7 @@ Dates to be filled once the Stage 2 / Stage 3 deadlines are known.
 | P6 | Socket.IO chat + notifications | Emad | two browsers chat live; history survives reload |
 | P7 | Ratings, reports | Emad | test 11 passes; rating average updates |
 | P8 | Admin endpoints | Emad | admin dashboard works end to end |
-| P9 | Deploy to Render + TiDB, Postman collection, remaining tests, README | All | public URL works; Stage 3 table filled |
+| P9 | Deploy to Render + TiDB, Postman collection, remaining tests, README | All | public URL works; Stage 3 table filled. Backend side ready: `render.yaml`, `docs/postman/`, `npm run smoke`, README "Deploy" |
 
 **Frontend integration:** Heda'a can start immediately against this contract. Pages call `fetch('/api/...')` (same origin, cookies automatic) and show `error.message` / `error.details` from the envelope.
 

@@ -24,7 +24,7 @@
 - ممنوع تخزين الـ token في `localStorage`، تسجيل الدخول شغال بالكوكيز لوحده.
 - أي نص كتبه المستخدم يتعرض بـ `textContent` مش `innerHTML`.
 
-**🔜 معناها إيه؟** الحاجة دي لسه عماد بيكملها في الباك اند. ابنيها عادي على الشكل المكتوب، وهتشتغل أول ما يخلّصها.
+**كل الـ endpoints في الملف ده شغالة ✅.** تقدري تجرّبي أي واحد منهم قبل ما تكتبي الصفحة بـ Postman: الملفات في `docs/postman/`.
 
 لو احتجتي أي بيانات مش موجودة في الملف، متخترعيش حاجة. اكتبيها في قايمة وابعتيها لعماد.
 
@@ -190,23 +190,23 @@ export async function api(path, { method = 'GET', body, formData } = {}) {
   "offeredSkill":   { "id": 2, "name": "Python" },   // the SENDER teaches this
   "requestedSkill": { "id": 9, "name": "Guitar" },   // the RECEIVER teaches this
   "senderCompleted": true, "receiverCompleted": false,
-  "iRated": false,                                   // 🔜 true once I rated this swap
+  "iRated": false,                                   // true once I rated this swap
   "createdAt": "...", "respondedAt": "...", "completedAt": null }
 
 // chat message
 { "id": 41, "swapId": 12, "senderId": 3, "body": "Hi!", "readAt": null, "createdAt": "..." }
 
-// rating 🔜
+// rating
 { "id": 5, "swapId": 12, "stars": 5, "comment": "Great teacher", "createdAt": "...",
   "rater": { "id": 3, "name": "Sara", "avatarUrl": null } }
 
-// public profile 🔜 (GET /api/users/:id): no email, only APPROVED skills
+// public profile (GET /api/users/:id): no email, only APPROVED skills
 { "id": 4, "name": "Omar", "bio": "...", "city": "Irbid", "learningMode": "both",
   "avatarUrl": null, "ratingAvg": 4.2, "ratingCount": 5, "createdAt": "...",
   "offers": [ /* user-skill objects, type "offer" */ ],
   "wants":  [ /* user-skill objects, type "want" */ ] }
 
-// report 🔜
+// report
 { "id": 8, "reportedUserId": 4, "messageId": 41, "reason": "Spam", "status": "open", "createdAt": "..." }
 ```
 
@@ -226,7 +226,7 @@ Dates are UTC ISO strings: show them with `new Date(x).toLocaleString()`.
 
 ## 5. Endpoints
 
-**Status:** ✅ = live now. 🔜 = being built now. The 🔜 shapes in this file are the **final contract**: the backend will return exactly these fields, so build the UI against them today.
+**Status:** ✅ = live now. Every endpoint below is live, and the shapes in this file are exactly what the backend returns. To try any request without writing code, import `docs/postman/SkillSwap.postman_collection.json` and an environment from the same folder into Postman, then run **Auth → Login** first.
 
 ### Auth ✅
 
@@ -335,7 +335,7 @@ socket.on('connect', () => {/* re-join open chat, then GET ?after=<last id> to c
 - Limit: 10 messages per 10 seconds per connection (`RATE_LIMITED`).
 - Open one socket on every logged-in page, so request notifications work everywhere. The online server sleeps when idle; Socket.IO reconnects by itself.
 
-### Public profile + ratings 🔜 (login required)
+### Public profile + ratings ✅ (login required)
 
 | Method | Path | Body / Query | Result |
 |---|---|---|---|
@@ -345,7 +345,7 @@ socket.on('connect', () => {/* re-join open chat, then GET ?after=<last id> to c
 
 After rating, the other user's `ratingAvg`/`ratingCount` update immediately, and the swap's `iRated` becomes `true`.
 
-### Reports 🔜 (login required)
+### Reports ✅ (login required)
 
 | Method | Path | Body | Result |
 |---|---|---|---|
@@ -356,7 +356,7 @@ After rating, the other user's `ratingAvg`/`ratingCount` update immediately, and
 - Same open report again → `409`.
 - Show a "Thanks, an admin will review it" toast.
 
-### Admin 🔜 (all need `role: "admin"`, otherwise `403`)
+### Admin ✅ (all need `role: "admin"`, otherwise `403`)
 
 | Method | Path | Body / Query | Result |
 |---|---|---|---|
@@ -407,14 +407,14 @@ Suggested files (keep yours if names differ; just make sure every feature exists
 | `register.html`, `login.html` | Forms with client validation, field errors from `details`, redirect to `next` or the dashboard | auth |
 | `dashboard.html` | Greeting, counts (incoming pending, active swaps), top 3 matches, shortcuts | `/me`, `/swaps?box=incoming&status=pending`, `/matches?limit=3` |
 | `profile.html` (my profile) | Edit name/bio/city/learning mode; avatar upload/preview/delete; change password; **My skills**: two lists (I offer / I want) with add (autocomplete from `/skills?q=` **or** type a new name + category; level for offers), edit, delete; pending/rejected badges | `/me`, `/me/password`, `/me/avatar`, `/me/skills`, `/skills`, `/categories` |
-| `user.html?id=` (public profile) 🔜 | Avatar, name, city, mode, bio, ★ average (count), offers/wants, ratings list, **Send swap request**, **Report user** | `/users/:id`, `/users/:id/ratings` |
+| `user.html?id=` (public profile) ✅ | Avatar, name, city, mode, bio, ★ average (count), offers/wants, ratings list, **Send swap request**, **Report user** | `/users/:id`, `/users/:id/ratings` |
 | `search.html` | Search box + filters (category, city, mode, level), sort, cards, pagination (12 per page), empty state | `/search/users` |
 | `matches.html` | Cards showing "They teach you: …" / "You teach them: …", score, **Request swap** | `/matches` |
 | Swap request form (modal) | Pick **one of my offers** they want + **one of their offers**, optional message | `/me/skills`, profile/match data, `POST /swaps` |
 | `swaps.html` | Tabs Incoming / Outgoing / All, status filter, swap cards with the buttons from the table in section 5, live updates | `/swaps`, actions, socket `swap:*` |
-| Rating modal 🔜 | 1–5 stars + comment, after completion | `POST /swaps/:id/rating` |
+| Rating modal ✅ | 1–5 stars + comment, after completion | `POST /swaps/:id/rating` |
 | `chat.html?swapId=` | Header with the other person + skills; messages (mine right / theirs left); **Load older**; send box; typing indicator; ✓✓ read; **Report message**; reconnect catch-up | messages REST + socket |
-| `admin/index.html` 🔜 | Tabs: Stats, Categories (CRUD), Skills (pending queue: approve / reject with reason; add/edit), Users (search, suspend/activate), Reports (view message, resolve/dismiss). Hidden for non-admins | admin endpoints |
+| `admin/index.html` ✅ | Tabs: Stats, Categories (CRUD), Skills (pending queue: approve / reject with reason; add/edit), Users (search, suspend/activate), Reports (view message, resolve/dismiss). Hidden for non-admins | admin endpoints |
 
 **Header on every page:** logo, nav (Home, Search, Matches, My swaps + badge, Profile, Admin if admin), Login/Register or Logout. On load, call `GET /api/me` once to decide what to show.
 
@@ -453,6 +453,6 @@ frontend/
 1. **First, produce a gap report.** Compare Heda'a's existing frontend with sections 2, 5 and 6. Make a table of every feature/page: ✅ done and matching the API / ⚠️ exists but differs (wrong URL, field name, token handling, `innerHTML`, absolute URL...) / ❌ missing. **Don't change anything yet.**
 2. Then fix the ⚠️ items and build the ❌ items, **reusing her existing design** (colors, fonts, layout). Don't redesign what works.
 3. **Use only the endpoints and field names in this file.** If a page needs data the API doesn't give, don't invent an endpoint. Add it to a **"Requests for Emad"** list at the end.
-4. 🔜 features: build them against the documented shapes; they'll start working when the backend ships them.
+4. Every endpoint is live. Check unclear behaviour against the running backend (`npm run dev`) or the Postman collection in `docs/postman/` instead of guessing.
 5. Keep code simple and commented in plain English; Heda'a will present it in the oral defense.
 

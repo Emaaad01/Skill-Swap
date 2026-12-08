@@ -318,7 +318,7 @@ If you rewrite the match or search SQL, **keep the same function names, paramete
 
 1. Sign up at tidbcloud.com (free Starter plan, no card) and create a cluster.
 2. Connect info: host, **port 4000**, user (it has a prefix like `xxxx.root`), password. TLS is required.
-3. Send these to **Emad privately** (never in GitHub or the group chat). He puts them in the Render environment and runs `db:setup` against it.
+3. Send these to **Emad privately** (never in GitHub or the group chat). He puts them in the Render environment and in a git-ignored `backend/.env.production`, then runs `npm run db:setup:prod` to load `schema.sql` + `seed.sql` into TiDB.
 
 ---
 

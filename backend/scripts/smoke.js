@@ -1,4 +1,4 @@
-// npm run smoke -- https://skill-swap.onrender.com     (default: http://localhost:3000)
+// npm run smoke -- https://skill-swap-z5z6.onrender.com     (default: http://localhost:3000)
 // Quick read-only check of a running deployment. It creates no data, so it is safe on production.
 // A free Render service sleeps after 15 minutes idle, so the first request may take ~1 minute.
 const { io } = (() => {

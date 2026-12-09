@@ -821,3 +821,121 @@ html[dir="rtl"] .banner-decoration {
     padding: 22px;
   }
 }
+
+/* ---------- Same top header as the other pages (css/shared.css), no side menu ---------- */
+.dashboard-layout {
+  display: block;
+}
+
+.main-content {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* The four number cards open their page */
+a.stat-card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+a.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(16, 42, 86, 0.12);
+}
+
+/* ---------- Suggested matches and recent requests (the items dashboard.js builds) ---------- */
+.matches-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.match-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid #E5ECF5;
+  border-radius: 14px;
+  background: #F8FBFF;
+}
+
+.match-item h3 {
+  margin: 0;
+  color: #102A56;
+  font-size: 16px;
+}
+
+.match-city {
+  margin: 0;
+  color: #7B8BA2;
+  font-size: 13px;
+}
+
+.match-skills p {
+  margin: 2px 0;
+  color: #243650;
+  font-size: 13px;
+}
+
+.match-link {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #EEF4FB;
+  color: #174A8B;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.match-link:hover {
+  background: #E6F8F7;
+  color: #138A84;
+}
+
+.recent-request-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 12px 4px;
+  border-bottom: 1px solid #E5ECF5;
+}
+
+.recent-request-item:last-child {
+  border-bottom: none;
+}
+
+.recent-request-item strong {
+  color: #102A56;
+  font-size: 15px;
+}
+
+.recent-request-item p {
+  grid-column: 1;
+  margin: 0;
+  color: #7B8BA2;
+  font-size: 13px;
+}
+
+.request-status {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #EEF4FB;
+  color: #174A8B;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.request-status.status-pending { background: #FFF5E5; color: #B7791F; }
+.request-status.status-accepted { background: #E6F8F7; color: #138A84; }
+.request-status.status-completed { background: #E7F0FF; color: #246BC0; }
+.request-status.status-rejected,
+.request-status.status-cancelled { background: #FDECEE; color: #D34D5B; }

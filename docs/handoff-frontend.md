@@ -176,7 +176,9 @@ export async function api(path, { method = 'GET', body, formData } = {}) {
 
 // search row (one per matching skill, so the same person can appear twice)
 { "id": 4, "name": "Omar", "avatarUrl": null, "city": "Irbid", "learningMode": "both",
-  "ratingAvg": 4.2, "ratingCount": 5, "skill": { "id": 9, "name": "Guitar", "level": "expert" } }
+  "ratingAvg": 4.2, "ratingCount": 5,
+  "skill": { "id": 9, "name": "Guitar", "level": "expert", "category": { "id": 4, "name": "Music" } },
+  "wants": [ { "id": 2, "name": "Python" } ] }   // what this person wants to learn (approved skills)
 
 // match row
 { "id": 4, "name": "Omar", "avatarUrl": null, "city": "Irbid", "learningMode": "both",
@@ -271,7 +273,7 @@ A typed `skillName` is 2–80 characters (letters, digits, spaces, `+ # . -`) an
 
 | Method | Path | Query | Result |
 |---|---|---|---|
-| GET | `/api/search/users` | `q, categoryId, city, mode (online\|in_person\|both), level, sort (rating\|newest), page, limit` | list of **search rows** |
+| GET | `/api/search/users` | `q, categoryId, city, mode (online\|in_person\|both), level, sort (rating\|newest), page, limit` | list of **search rows**. `q` is split into words (up to 5); every word must appear in the skill name, its category or the person's name |
 | GET | `/api/matches` | `page, limit` | list of **match rows**, best first |
 
 ### Swaps ✅ (login required)

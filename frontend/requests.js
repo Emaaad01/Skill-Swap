@@ -2,7 +2,7 @@
 import { api } from "./js/api.js";
 import { startSession, getLanguage, saveLanguage, applyLanguage, handleSessionError, refreshRequestsBadge } from "./js/session.js";
 import { openRatingDialog } from "./js/dialogs.js";
-import { renderPager } from "./js/ui.js";
+import { renderPager, avatar as avatarOf, queryParam } from "./js/ui.js";
 
 // =====================================
 // ELEMENTS
@@ -318,14 +318,8 @@ function createRequestCard(request) {
     const personInfo = document.createElement("div");
     personInfo.className = "request-person";
 
-    const avatar = document.createElement("img");
-    avatar.className = "request-avatar";
-    avatar.src = person?.avatarUrl || "images/Logo.webp";
-    avatar.alt = personName;
-
-    avatar.addEventListener("error", () => {
-        avatar.src = "images/Logo.webp";
-    }, { once: true });
+    // Photo, or the first letter of the name when there is none
+    const avatar = avatarOf(person, "request-avatar");
 
     const name = document.createElement("h3");
     const nameLink = document.createElement("a");
@@ -432,7 +426,7 @@ function createRequestCard(request) {
 
     if (status === "pending" && !iAmReceiver) {
         const waiting = document.createElement("span");
-        waiting.className = "completion-info";
+        waiting.className = "waiting-note";
         waiting.textContent = t("waitingReply");
 
         actions.append(
@@ -459,7 +453,7 @@ function createRequestCard(request) {
     if (status === "completed") {
         if (request.iRated) {
             const rated = document.createElement("span");
-            rated.className = "completion-info";
+            rated.className = "waiting-note";
             rated.textContent = t("rated");
             actions.appendChild(rated);
         } else {
@@ -557,6 +551,16 @@ async function initializePage() {
 
     const user = await startSession();
     if (!user) return;
+
+    // The dashboard's "Completed swaps" card links here with ?status=completed
+    const wanted = queryParam("status");
+    if (wanted && [...statusFilter.options].some(o => o.value === wanted)) {
+        statusFilter.value = wanted;
+        currentBox = "all";
+        document.querySelectorAll(".tab-button").forEach(tab => {
+            tab.classList.toggle("active", tab.dataset.box === "all");
+        });
+    }
 
     await loadRequests(1);
 }

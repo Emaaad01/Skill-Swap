@@ -35,6 +35,19 @@ If MySQL is not reachable it returns `503 SERVICE_UNAVAILABLE`; the frontend sti
 | `npm run db:setup:prod` / `seed:admin:prod` | the same two, against the database in `backend/.env.production` (TiDB). `db:setup:prod` refuses to run on a database that already has users unless you add `-- --reset` |
 | `npm run smoke -- <url>` | read-only checks of a running site (health, DB, frontend, auth guard, Socket.IO) |
 
+## Demo accounts (for the presentation)
+
+Marwa's demo data has 10 members on `@demo.test`, all with the password `Demo1234`
+(e.g. `sara@demo.test`, `omar@demo.test`, `lina@demo.test`). They are ordinary accounts:
+**nobody answers for them automatically.** To show the whole swap flow:
+
+1. Browser A (normal window): log in as `sara@demo.test` and send Omar a swap request.
+2. Browser B (a private/incognito window, so it has its own cookie): log in as `omar@demo.test`,
+   open **Requests**, accept it. Browser A updates live.
+3. Chat between the two windows, then press **We're done** on both sides and rate each other.
+
+`maha@demo.test` is suspended on purpose (login shows "This account has been suspended").
+
 ## Try the API in Postman
 
 Import `docs/postman/SkillSwap.postman_collection.json` plus one environment from the same folder

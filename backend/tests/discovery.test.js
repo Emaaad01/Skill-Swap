@@ -126,6 +126,27 @@ describe('GET /api/search/users', () => {
     expect(res.body.data[0]).toMatchObject({ ratingAvg: 4.8, city: 'Amman', learningMode: 'online', skill: { level: 'intermediate' } });
   });
 
+  test('every word may match the skill, its category or the person; cards list what they want to learn', async () => {
+    // a category name
+    expect((await agents.sara.get('/api/search/users').query({ q: 'music' })).body.meta.total).toBe(5);
+    // a person's name
+    expect(names(await agents.sara.get('/api/search/users').query({ q: 'omar' }))).toEqual(['Omar', 'Omar']);
+    // two words: both must be found (here both in the skill name)
+    const two = await agents.sara.get('/api/search/users').query({ q: 'classical guitar' });
+    expect(two.body.data.map((r) => [r.name, r.skill.name])).toEqual([['Ali', 'Classical Guitar']]);
+    // skill + city-less person name: "guitar lina" → only Lina's Guitar
+    expect(names(await agents.sara.get('/api/search/users').query({ q: 'guitar lina' }))).toEqual(['Lina']);
+    // nothing matches every word
+    expect((await agents.sara.get('/api/search/users').query({ q: 'guitar cooking' })).body.data).toEqual([]);
+
+    const omar = (await agents.sara.get('/api/search/users').query({ q: 'drawing' })).body.data[0];
+    expect(omar).toMatchObject({
+      name: 'Omar',
+      skill: { name: 'Drawing', category: { id: category.music, name: 'Music' } },
+      wants: [{ id: skill.Python, name: 'Python' }],
+    });
+  });
+
   test('never shows yourself or suspended users', async () => {
     expect(names(await agents.sara.get('/api/search/users').query({ q: 'python' }))).toEqual([]);
     expect(names(await agents.omar.get('/api/search/users').query({ q: 'python' }))).toEqual(['Sara']);

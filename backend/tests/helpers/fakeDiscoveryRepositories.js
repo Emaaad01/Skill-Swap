@@ -61,14 +61,17 @@ const matchRepository = {
 };
 
 const searchRepository = {
-  async searchUsersBySkill({ q, categoryId, city, mode, level, sort, limit, offset, excludeUserId }) {
+  async searchUsersBySkill({ words = [], categoryId, city, mode, level, sort, limit, offset, excludeUserId }) {
+    const categoryName = (skill) => (db.categories.find((c) => c.id === skill.categoryId)?.name || '').toLowerCase();
     const all = users._all();
     const rows = db.userSkills
       .filter((us) => us.type === 'offer')
       .map((us) => ({ us, skill: approvedSkill(us.skillId), user: all.find((u) => u.id === us.userId) }))
       .filter(({ skill, user }) => skill && user && user.status === 'active')
       .filter(({ user }) => !excludeUserId || user.id !== excludeUserId)
-      .filter(({ skill }) => !q || skill.nameNormalized.includes(q))
+      .filter(({ skill, user }) =>
+        words.every((w) => skill.nameNormalized.includes(w) || categoryName(skill).includes(w) || user.name.toLowerCase().includes(w)),
+      )
       .filter(({ skill }) => !categoryId || skill.categoryId === categoryId)
       .filter(({ user }) => !city || (user.city || '').toLowerCase() === city.toLowerCase())
       .filter(({ user }) => {
@@ -86,7 +89,15 @@ const searchRepository = {
     return {
       rows: rows.slice(offset, offset + limit).map(({ us, skill, user }) => ({
         ...userCard(user),
-        skill: { id: skill.id, name: skill.name, level: us.level },
+        skill: {
+          id: skill.id,
+          name: skill.name,
+          level: us.level,
+          category: db.categories.find((c) => c.id === skill.categoryId) ? { id: skill.categoryId, name: db.categories.find((c) => c.id === skill.categoryId).name } : null,
+        },
+        wants: listings(user.id, 'want')
+          .map((w) => ({ id: w.skillId, name: approvedSkill(w.skillId).name }))
+          .sort(byName),
       })),
       total: rows.length,
     };

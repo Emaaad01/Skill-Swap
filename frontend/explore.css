@@ -739,3 +739,23 @@ html[dir="rtl"] .skill-card::before {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* What the member wants to learn (added during integration) */
+.skill-wants {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0 10px;
+}
+
+.skill-wants-label {
+    width: 100%;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.skill-wants-none {
+    font-size: 13px;
+    opacity: 0.7;
+}

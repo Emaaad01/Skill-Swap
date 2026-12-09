@@ -686,3 +686,22 @@ html[dir="rtl"] .request-actions {
         flex: 1;
     }
 }
+
+/* Small grey note next to the buttons ("Waiting for reply", "Rated ✓") */
+.waiting-note {
+    align-self: center;
+    color: #7B8BA2;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* Letter avatar when the member has no photo */
+.request-avatar.shared-avatar-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #246BC0, #20B8B0);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 800;
+}

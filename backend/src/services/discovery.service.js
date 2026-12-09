@@ -3,13 +3,18 @@ const search = require('../repositories/search.repository');
 const matches = require('../repositories/match.repository');
 const { normalize } = require('../moderation');
 
+const MAX_WORDS = 5;
+
 /**
  * Users who offer a skill matching the filters. The searcher never appears in their own results.
+ * The search text is split into words; every word must appear in the skill name, its category
+ * or the person's name ("guitar amman" does not need to be one exact phrase).
  * @returns {Promise<{ rows: Array, total: number }>}
  */
 function searchUsers(userId, { q, categoryId, city, mode, level, sort = 'rating' }, { limit, offset }) {
+  const words = q ? normalize(q).split(' ').filter(Boolean).slice(0, MAX_WORDS) : [];
   return search.searchUsersBySkill({
-    q: q ? normalize(q) : '', // same normalization as skills.name_normalized
+    words, // same normalization as skills.name_normalized
     categoryId,
     city: city || undefined,
     mode,

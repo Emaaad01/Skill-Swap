@@ -36,6 +36,8 @@ const translations = {
         loadError: "Unable to load skills.",
         loadErrorDesc: "Please try again later.",
         offered: "Teaches:",
+        wants: "Wants to learn:",
+        wantsNothing: "Nothing listed yet",
         level: "Level:",
         city: "City:",
         rating: "Rating:",
@@ -74,6 +76,8 @@ const translations = {
         loadError: "تعذّر تحميل المهارات.",
         loadErrorDesc: "يرجى المحاولة مرة أخرى لاحقًا.",
         offered: "يعلّم:",
+        wants: "يريد أن يتعلم:",
+        wantsNothing: "لم يحدد بعد",
         level: "المستوى:",
         city: "المدينة:",
         rating: "التقييم:",
@@ -152,7 +156,24 @@ languageSelect.addEventListener("change", function () {
 });
 
 // Skill icon
-function getSkillIcon(skillName = "") {
+// One icon per catalog category (Marwa's seed), so cards are easy to tell apart.
+const CATEGORY_ICONS = {
+    "programming": "💻",
+    "languages": "🌍",
+    "design": "🎨",
+    "music": "🎵",
+    "business": "📈",
+    "academic": "📚",
+    "sports and fitness": "🏋️",
+    "cooking": "🍳",
+    "crafts": "🧶",
+    "personal development": "🌱"
+};
+
+function getSkillIcon(skillName = "", categoryName = "") {
+    const byCategory = CATEGORY_ICONS[categoryName.toLowerCase()];
+    if (byCategory) return byCategory;
+
     const name = skillName.toLowerCase();
 
     if (name.includes("program") || name.includes("coding") || name.includes("برمج")) return "💻";
@@ -202,7 +223,7 @@ function createSkillCard(user) {
 
     const icon = document.createElement("div");
     icon.className = "skill-icon";
-    icon.textContent = getSkillIcon(skillName);
+    icon.textContent = getSkillIcon(skillName, user.skill?.category?.name);
 
     const title = document.createElement("h3");
     title.textContent = skillName;
@@ -214,8 +235,33 @@ function createSkillCard(user) {
     ownerName.textContent = user.name || t("member");
     owner.append(avatar(user, "shared-avatar shared-avatar-small"), ownerName);
 
-    const skillText = document.createElement("p");
-    skillText.textContent = `${t("offered")} ${skillName}`;
+    // What this person wants to learn: what you could offer them in exchange
+    const wants = document.createElement("div");
+    wants.className = "skill-wants";
+    const wantsLabel = document.createElement("span");
+    wantsLabel.className = "skill-wants-label";
+    wantsLabel.textContent = t("wants");
+    wants.appendChild(wantsLabel);
+
+    const wantList = user.wants || [];
+    if (!wantList.length) {
+        const none = document.createElement("span");
+        none.className = "skill-wants-none";
+        none.textContent = t("wantsNothing");
+        wants.appendChild(none);
+    }
+    wantList.slice(0, 4).forEach(want => {
+        const chip = document.createElement("span");
+        chip.className = "chip teal";
+        chip.textContent = want.name;
+        wants.appendChild(chip);
+    });
+    if (wantList.length > 4) {
+        const more = document.createElement("span");
+        more.className = "chip";
+        more.textContent = `+${wantList.length - 4}`;
+        wants.appendChild(more);
+    }
 
     const levelText = document.createElement("p");
     levelText.textContent =
@@ -250,10 +296,10 @@ function createSkillCard(user) {
         icon,
         title,
         owner,
-        skillText,
         levelText,
         cityText,
         ratingText,
+        wants,
         profileLink,
         requestButton
     );

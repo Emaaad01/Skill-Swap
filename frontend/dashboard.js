@@ -219,8 +219,10 @@ async function loadDashboard() {
     const name = user.name || "User";
 
 
-    const avatar = $("headerAvatar");
-    if (user.avatarUrl) {
+    const avatar = $("headerAvatar"); // only on older layouts
+    if (!avatar) {
+      // nothing to fill: the shared header shows the menu
+    } else if (user.avatarUrl) {
       avatar.textContent = "";
       avatar.style.backgroundImage = `url("${user.avatarUrl}")`;
       avatar.style.backgroundSize = "cover";

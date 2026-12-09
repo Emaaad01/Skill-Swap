@@ -18,15 +18,38 @@
 
 <body>
 
+    <!-- Same header on every page (styles in css/shared.css; Admin, badge and Log out are wired by js/session.js) -->
+    <header class="site-header">
+        <div class="site-header-inner">
+            <a href="index.html" class="site-logo">
+                <img src="images/Logo.webp" alt="Skill Swap logo">
+                <span>Skill<span class="site-logo-accent">Swap</span></span>
+            </a>
+
+            <nav class="site-nav" aria-label="Main">
+                <a href="dashboard.html" data-en="Dashboard" data-ar="لوحة التحكم">Dashboard</a>
+                <a href="explore.html" data-en="Explore Skills" data-ar="استكشف المهارات">Explore Skills</a>
+                <a href="matches.html" data-en="Matches" data-ar="التطابقات">Matches</a>
+                <a href="requests.html"><span data-en="Requests" data-ar="الطلبات">Requests</span><span class="nav-badge" data-requests-badge hidden></span></a>
+                <a href="chat.html" class="active" data-en="Messages" data-ar="الرسائل">Messages</a>
+                <a href="profile.html" data-en="Profile" data-ar="الملف الشخصي">Profile</a>
+                <a href="admin.html" data-admin-link hidden data-en="Admin" data-ar="الإدارة">Admin</a>
+                <a href="auth.html" class="site-nav-logout" data-logout data-en="Log out" data-ar="خروج">Log out</a>
+            </nav>
+
+            <select id="languageSelect" class="site-language" aria-label="Choose language">
+                <option value="en">English</option>
+                <option value="ar">العربية</option>
+            </select>
+        </div>
+    </header>
+
   <div class="chat-layout">
 
     <!-- Sidebar -->
     <aside class="chat-sidebar">
 
-      <a href="dashboard.html" class="chat-brand">
-        <img src="images/Logo.webp" alt="Skill Swap logo">
-        <span>Skill<span>Swap</span></span>
-      </a>
+
 
       <div class="chat-sidebar-heading">
         <h2 data-en="Messages" data-ar="المحادثات">Messages</h2>
@@ -74,13 +97,7 @@
           </p>
         </div>
 
-        <label class="language-control" for="languageSelect">
-          <span>◎</span>
-          <select id="languageSelect" aria-label="Choose language">
-            <option value="en">English</option>
-            <option value="ar">العربية</option>
-          </select>
-        </label>
+
 
       </header>
 

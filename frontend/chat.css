@@ -770,3 +770,10 @@ html[dir="rtl"] .empty-chat-icon i {
   opacity: 1;
   color: #D34D5B;
 }
+
+/* ---------- Under the shared site header (css/shared.css) ---------- */
+.chat-layout,
+.chat-sidebar,
+.chat-main {
+  min-height: calc(100vh - 74px);
+}

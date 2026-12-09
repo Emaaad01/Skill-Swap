@@ -6,14 +6,16 @@ const { normalize } = require('../moderation');
 const MAX_WORDS = 5;
 
 /**
- * Users who offer a skill matching the filters. The searcher never appears in their own results.
+ * Users who offer a skill matching the filters. The searcher's own offers are included and marked
+ * isMine: true, so you can see your listing as others see it (the page disables "Request" on it;
+ * the swap service refuses a request to yourself anyway).
  * The search text is split into words; every word must appear in the skill name, its category
  * or the person's name ("guitar amman" does not need to be one exact phrase).
  * @returns {Promise<{ rows: Array, total: number }>}
  */
-function searchUsers(userId, { q, categoryId, city, mode, level, sort = 'rating' }, { limit, offset }) {
+async function searchUsers(userId, { q, categoryId, city, mode, level, sort = 'rating' }, { limit, offset }) {
   const words = q ? normalize(q).split(' ').filter(Boolean).slice(0, MAX_WORDS) : [];
-  return search.searchUsersBySkill({
+  const { rows, total } = await search.searchUsersBySkill({
     words, // same normalization as skills.name_normalized
     categoryId,
     city: city || undefined,
@@ -22,8 +24,8 @@ function searchUsers(userId, { q, categoryId, city, mode, level, sort = 'rating'
     sort,
     limit,
     offset,
-    excludeUserId: userId,
   });
+  return { rows: rows.map((row) => ({ ...row, isMine: row.id === userId })), total };
 }
 
 /** Mutual matches for the user, best first. @returns {Promise<{ rows: Array, total: number }>} */

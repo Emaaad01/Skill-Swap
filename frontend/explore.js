@@ -39,6 +39,8 @@ const translations = {
         loadErrorDesc: "Please try again later.",
         offered: "Teaches:",
         wants: "Wants to learn:",
+        mine: "Your skill",
+        mineButton: "This is your skill",
         wantsNothing: "Nothing listed yet",
         level: "Level:",
         city: "City:",
@@ -81,6 +83,8 @@ const translations = {
         loadErrorDesc: "يرجى المحاولة مرة أخرى لاحقًا.",
         offered: "يعلّم:",
         wants: "يريد أن يتعلم:",
+        mine: "مهارتك",
+        mineButton: "هذه مهارتك",
         wantsNothing: "لم يحدد بعد",
         level: "المستوى:",
         city: "المدينة:",
@@ -219,7 +223,7 @@ async function loadCategories() {
 // Create a skill card
 function createSkillCard(user) {
     const card = document.createElement("div");
-    card.className = "skill-card";
+    card.className = user.isMine ? "skill-card skill-card-mine" : "skill-card";
 
     const skillName = user.skill?.name || "";
     const level = user.skill?.level || "";
@@ -287,14 +291,28 @@ function createSkillCard(user) {
     requestButton.className = "request-button";
     requestButton.textContent = t("request");
 
-    requestButton.addEventListener("click", () => {
-        sendRequest(user);
-    });
+    if (user.isMine) {
+        // Your own listing: shown so you can see it as others do, but you can't request yourself.
+        requestButton.textContent = t("mineButton");
+        requestButton.disabled = true;
+        requestButton.classList.add("request-button-mine");
+    } else {
+        requestButton.addEventListener("click", () => {
+            sendRequest(user);
+        });
+    }
 
     const profileLink = document.createElement("a");
     profileLink.className = "chip";
     profileLink.href = `user.html?id=${encodeURIComponent(user.id)}`;
     profileLink.textContent = t("viewProfile");
+
+    if (user.isMine) {
+        const badge = document.createElement("span");
+        badge.className = "mine-badge";
+        badge.textContent = t("mine");
+        card.appendChild(badge);
+    }
 
     card.append(
         icon,

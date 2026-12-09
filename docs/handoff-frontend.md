@@ -178,7 +178,8 @@ export async function api(path, { method = 'GET', body, formData } = {}) {
 { "id": 4, "name": "Omar", "avatarUrl": null, "city": "Irbid", "learningMode": "both",
   "ratingAvg": 4.2, "ratingCount": 5,
   "skill": { "id": 9, "name": "Guitar", "level": "expert", "category": { "id": 4, "name": "Music" } },
-  "wants": [ { "id": 2, "name": "Python" } ] }   // what this person wants to learn (approved skills)
+  "wants": [ { "id": 2, "name": "Python" } ],    // what this person wants to learn (approved skills)
+  "isMine": false }   // true on your own listings: show them, but don't offer "Request" 
 
 // match row
 { "id": 4, "name": "Omar", "avatarUrl": null, "city": "Irbid", "learningMode": "both",

@@ -147,9 +147,11 @@ describe('GET /api/search/users', () => {
     });
   });
 
-  test('never shows yourself or suspended users', async () => {
-    expect(names(await agents.sara.get('/api/search/users').query({ q: 'python' }))).toEqual([]);
-    expect(names(await agents.omar.get('/api/search/users').query({ q: 'python' }))).toEqual(['Sara']);
+  test('your own offers are listed and marked isMine; suspended users never appear', async () => {
+    const mine = await agents.sara.get('/api/search/users').query({ q: 'python' });
+    expect(mine.body.data.map((r) => [r.name, r.isMine])).toEqual([['Sara', true]]);
+    const others = await agents.omar.get('/api/search/users').query({ q: 'python' });
+    expect(others.body.data.map((r) => [r.name, r.isMine])).toEqual([['Sara', false]]);
     const guitar = await agents.omar.get('/api/search/users').query({ q: 'guitar' });
     expect(names(guitar)).not.toContain('Huda');
   });
@@ -173,8 +175,8 @@ describe('GET /api/search/users', () => {
     const res = await agents.sara.get('/api/search/users').query({ sort: 'newest', limit: 2 });
     // Ali listed his skills last (Huda is suspended, Kareem's only offer is pending).
     expect(res.body.data.map((r) => [r.name, r.skill.name])).toEqual([['Ali', 'Guitar'], ['Ali', 'Classical Guitar']]);
-    // Omar 2 + Lina 1 + Ali 2 (Sara's own offers excluded)
-    expect(res.body.meta).toEqual({ page: 1, limit: 2, total: 5 });
+    // Sara 2 (her own, marked isMine) + Omar 2 + Lina 1 + Ali 2
+    expect(res.body.meta).toEqual({ page: 1, limit: 2, total: 7 });
   });
 
   test('bad filters → 422 with details', async () => {

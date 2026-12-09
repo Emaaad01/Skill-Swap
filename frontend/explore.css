@@ -759,3 +759,20 @@ html[dir="rtl"] .skill-card::before {
     font-size: 13px;
     opacity: 0.7;
 }
+
+/* "3 results found ↓" right under the search box */
+.search-status {
+    min-height: 1.4em;
+    margin: 12px 0 4px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.search-status[data-state="found"] {
+    color: #138A84;
+}
+
+.search-status[data-state="none"] {
+    color: #D34D5B;
+}

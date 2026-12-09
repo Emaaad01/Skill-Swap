@@ -33,6 +33,8 @@ const translations = {
         loading: "Loading skills...",
         noResults: "No skills found!",
         noResultsDesc: "Try another skill name or keyword.",
+        found: (n) => `${n} ${n === 1 ? "result" : "results"} found ↓`,
+        foundNone: "No results. Try a category (e.g. Music) or a member's name.",
         loadError: "Unable to load skills.",
         loadErrorDesc: "Please try again later.",
         offered: "Teaches:",
@@ -73,6 +75,8 @@ const translations = {
         loading: "جاري تحميل المهارات...",
         noResults: "لم يتم العثور على مهارات!",
         noResultsDesc: "جرّبي البحث باسم مهارة أخرى.",
+        found: (n) => (n === 1 ? "تم العثور على نتيجة واحدة ↓" : n === 2 ? "تم العثور على نتيجتين ↓" : `تم العثور على ${n} نتائج ↓`),
+        foundNone: "لا توجد نتائج. جرّبي اسم تصنيف (مثل Music) أو اسم عضو.",
         loadError: "تعذّر تحميل المهارات.",
         loadErrorDesc: "يرجى المحاولة مرة أخرى لاحقًا.",
         offered: "يعلّم:",
@@ -308,7 +312,17 @@ function createSkillCard(user) {
 }
 
 // Search users (one card per matching skill, so the same person can appear twice)
-async function searchSkills(page = 1) {
+const searchStatus = document.getElementById("searchStatus");
+
+// After pressing Search / Enter, bring the results into view (they are below the search box).
+function revealResults() {
+    const section = document.querySelector(".results-section");
+    const top = section.getBoundingClientRect().top + window.scrollY - 90;
+    window.scrollTo({ top, behavior: "smooth" });
+}
+
+// reveal: true when the user pressed Search or Enter (not while typing)
+async function searchSkills(page = 1, { reveal = false } = {}) {
     const thisSearch = ++searchNumber;
     currentPage = page;
 
@@ -336,6 +350,9 @@ async function searchSkills(page = 1) {
 
         if (users.length === 0) {
             showEmptyState(t("noResults"), t("noResultsDesc"));
+            searchStatus.textContent = t("foundNone");
+            searchStatus.dataset.state = "none";
+            if (reveal) revealResults();
             return;
         }
 
@@ -351,7 +368,11 @@ async function searchSkills(page = 1) {
             ? `${total} ${t("skills")}`
             : `${total} Skills`;
 
-        renderPager(pager, result.meta, searchSkills, currentLanguage);
+        renderPager(pager, result.meta, (p) => searchSkills(p, { reveal: true }), currentLanguage);
+
+        searchStatus.textContent = translations[currentLanguage].found(total);
+        searchStatus.dataset.state = "found";
+        if (reveal) revealResults();
 
     } catch (error) {
         if (thisSearch !== searchNumber) return;
@@ -373,7 +394,16 @@ async function sendRequest(user) {
 }
 
 // Search events
-searchButton.addEventListener("click", () => searchSkills(1));
+searchButton.addEventListener("click", () => searchSkills(1, { reveal: true }));
+
+// Enter in the search box = the Search button
+searchInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        clearTimeout(searchTimer);
+        searchSkills(1, { reveal: true });
+    }
+});
 
 searchInput.addEventListener("input", function () {
     clearTimeout(searchTimer);
